@@ -152,8 +152,9 @@ E.tick=dt=>{E.time+=dt;const L=E.lab;if(wait&&E.time>wait.t)E.go();E.step(dt);
 E.guide=()=>{const g=$('#goal'),st=UI.step;let a=st?.at&&(typeof st.at==='function'?st.at():st.at);if(!a||!store.get('pointers',SETUP.pointers)){g.hidden=true;return}
   const p=a.p.clone().project(E.cam),c=$('#gl');g.hidden=p.z>1||$('#app').className==='home';g.textContent=a.t;const w=c.clientWidth,hw=Math.max(40,(g.offsetWidth||90)/2+8);
   g.style.left=clamp((p.x+1)/2*w,hw,w-hw)+'px';g.style.top=clamp((1-p.y)/2*c.clientHeight+(calm?0:Math.sin(E.time*4)*4),52,c.clientHeight-60)+'px'};
-E.load=lab=>{E.putBack();$('#shk').hidden=$('#pad').hidden=true;if(E.lab){E.scene.remove(E.lab.root);E.lab.root.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m&&!m.userData.keep){m.map?.dispose();m.dispose()}})}
-  $('#hud').innerHTML='';E.lab=null;UI.step=null;E.r.toneMappingExposure=1.42;lab.root=new THREE.Group();lab.picks=[];lab.zones=[];E.scene.add(lab.root);lab.build();E.lab=lab;E.view(lab.start);E.cur.pos.copy(E.v.pos);E.cur.look.copy(E.v.look)};
+E.unload=()=>{E.putBack();$('#shk').hidden=$('#pad').hidden=true;if(E.lab){E.scene.remove(E.lab.root);E.lab.root.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m&&!m.userData.keep){m.map?.dispose();m.dispose()}})}
+  E.lab=null;UI.step=null;UI.lab=null};
+E.load=lab=>{E.unload();$('#hud').innerHTML='';E.lab=null;UI.step=null;E.r.toneMappingExposure=1.42;lab.root=new THREE.Group();lab.picks=[];lab.zones=[];E.scene.add(lab.root);lab.build();E.lab=lab;E.view(lab.start);E.cur.pos.copy(E.v.pos);E.cur.look.copy(E.v.look)};
 /* helpers for labs */
 E.tool=(lab,o,o2)=>{const g=new THREE.Group();g.add(o);Object.assign(g.userData,{tool:true,inner:o},o2);g.position.set(...o2.at);const H=o2.hit||[1.1,8];g.userData.H0=H[1];const hit=new THREE.Mesh(new THREE.CylinderGeometry(H[0],H[0],H[1]));hit.position.y=H[1]/2;hit.visible=false;o.add(hit);lab.root.add(g);lab.picks.push(g);return g};
 E.thing=(lab,o,id,name,extra={})=>{Object.assign(o.userData,{pick:id,name},extra);if(!o.parent)lab.root.add(o);lab.picks.push(o);return o};

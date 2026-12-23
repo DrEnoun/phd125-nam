@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Organic Chemistry Practical Simulator</title>
-<meta name="claude:search" content="A hands-on 3D organic chemistry lab simulation for functional group tests, enzyme activity and thin layer chromatography. Students pick up droppers, bottles and test tubes, count drops, warm tubes in a water bath, and see the color change, bubbles, precipitate or silver mirror. Technique decides the result, and students must find the functional group in six unlabeled samples, A to F, as in the real practical. Realistic glassware on a dark lab bench with soft light, in the style of the Dr. NAM 3D lab videos. Also known as a lab simulator or chemistry practical.">
+<meta name="claude:search" content="A hands-on 3D organic chemistry lab simulation for molecular models, functional group tests, enzyme activity and thin layer chromatography. Students pick up droppers, bottles and test tubes, count drops, warm tubes in a water bath, and see the color change, bubbles, precipitate or silver mirror. Technique decides the result, and students must find the functional group in six unlabeled samples, A to F, as in the real practical. Realistic glassware on a dark lab bench with soft light, in the style of the Dr. NAM 3D lab videos. Also known as a lab simulator or chemistry practical.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Oswald:wght@500;600&display=swap">
-<link rel="stylesheet" href="lab.css?v=21">
-<script>fetch("ver.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>21&&!location.search.includes("v="+t))location.replace(location.pathname+"?v="+t+location.hash)}).catch(()=>{})</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800&family=Nunito:wght@500;700;800;900&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="lab.css?v=22">
+<script>fetch("ver.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>22&&!location.search.includes("v="+t))location.replace(location.pathname+"?v="+t+location.hash)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -28,33 +28,35 @@
   </section>
   <aside id="panel" aria-label="Lab guide"></aside>
   <main id="home">
-    <header><h1 id="app-name">Organic Chemistry Practical Simulator</h1>
-    <p>Pick up the tools and do the work with your own hands. Your technique decides your result.</p>
-    <div class="two"><button class="btn" id="mode"></button><button class="btn" id="gfx"></button></div></header>
-    <nav id="cards" aria-label="Choose a lab"></nav>
-    <p class="by"><span id="back"><a href="../">⌂ Back to the Practical Lab</a><br></span><script>if(self!==top)document.getElementById("back").hidden=true</script>Chemistry with Dr. NAM. A practice simulation. Follow your own lab manual and the safety rules in the real lab.</p>
+    <div id="deck" tabindex="0" aria-label="The practicals. Scroll to move between slides."><div id="deckview"><div id="slides"></div></div><div id="track" aria-hidden="true"></div></div>
+    <header><img id="brand" src="img/logo.webp" width="196" height="200" alt="Chemistry with Dr. NAM"><span><a id="hub" href="../../">⌂ Study hub</a><script>if(self!==top)document.getElementById("hub").hidden=true</script><button id="all" aria-expanded="false">All practicals</button></span></header>
+    <nav id="dots" aria-label="Slides"></nav>
+    <div id="pz"><button id="pin" aria-label="Zoom in on the picture">+</button><button id="pout" aria-label="Zoom out of the picture">−</button></div>
+    <button id="next">Scroll to explore</button>
+    <div id="menu" hidden><nav id="cards" aria-label="All practicals"></nav><div class="two"><button class="btn" id="mode"></button><button class="btn" id="gfx"></button></div></div>
   </main>
-  <p id="load">Setting up the bench…</p>
+  <p id="load">Opening the lab…</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/settings.js?v=21"></script>
-<script src="js/engine.js?v=21"></script>
-<script src="js/props.js?v=21"></script>
-<script src="js/chem-props.js?v=21"></script>
-<script src="js/chem-core.js?v=21"></script>
-<script src="js/chem-bench.js?v=21"></script>
-<script src="js/mol-core.js?v=21"></script>
-<script src="js/p1-session.js?v=21"></script>
-<script src="js/lab-p1-models.js?v=21"></script>
-<script src="js/p2-session.js?v=21"></script>
-<script src="js/lab-p2-tile.js?v=21"></script>
-<script src="js/lab-p2-tubes.js?v=21"></script>
-<script src="js/lab-p2-heat.js?v=21"></script>
-<script src="js/lab-p2-results.js?v=21"></script>
-<script src="js/p3-session.js?v=21"></script>
-<script src="js/lab-p3-enzyme.js?v=21"></script>
-<script src="js/p4-session.js?v=21"></script>
-<script src="js/lab-p4-tlc.js?v=21"></script>
-<script src="js/main.js?v=21"></script>
+<script src="js/settings.js?v=22"></script>
+<script src="js/engine.js?v=22"></script>
+<script src="js/props.js?v=22"></script>
+<script src="js/chem-props.js?v=22"></script>
+<script src="js/chem-core.js?v=22"></script>
+<script src="js/chem-bench.js?v=22"></script>
+<script src="js/mol-core.js?v=22"></script>
+<script src="js/p1-session.js?v=22"></script>
+<script src="js/lab-p1-models.js?v=22"></script>
+<script src="js/p2-session.js?v=22"></script>
+<script src="js/lab-p2-tile.js?v=22"></script>
+<script src="js/lab-p2-tubes.js?v=22"></script>
+<script src="js/lab-p2-heat.js?v=22"></script>
+<script src="js/lab-p2-results.js?v=22"></script>
+<script src="js/p3-session.js?v=22"></script>
+<script src="js/lab-p3-enzyme.js?v=22"></script>
+<script src="js/p4-session.js?v=22"></script>
+<script src="js/lab-p4-tlc.js?v=22"></script>
+<script src="js/deck.js?v=22"></script>
+<script src="js/main.js?v=22"></script>
 </body>
 </html>
