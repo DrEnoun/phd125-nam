@@ -1,5 +1,5 @@
 /* Functional group practical: the two spotting tile tests. Alcohols (dichromate) and carbonyl groups (Brady's reagent). */
-const TileLab=cfg=>()=>{const bench={pos:[.8,15.5,25],look:[.8,2.4,1],w:27},close={pos:[0,11,11],look:[0,1.2,-2.4],w:13},L=P2Bench(Bench({id:cfg.id,title:cfg.title,start:bench}),cfg.id);
+const TileLab=cfg=>()=>{const bench={pos:[.8,15.5,25],look:[.8,2.4,1],w:27,m:{pos:[.6,23.5,17],look:[.6,1.4,2],w:27.5,tight:1}},close={pos:[0,11,11],look:[0,1.2,-2.4],w:13},L=P2Bench(Bench({id:cfg.id,title:cfg.title,start:bench}),cfg.id);
  L.build=()=>{const S=L.S,W=S.map((_,i)=>'w'+i);L.addReagent(cfg.reagent,-10.5,-2.5);L.addSamples();L.addTile(S,-1.4);L.addDroppers(10.8,.2,12,5.7);L.addGoggles(-12.5,4);L.addWaste(17.5,-1,-20,0);L.ready();
   L.steps=[L.stepGoggles(),
    L.stepReagent(cfg.reagent,W,3*DROP,`Add 3–4 drops of ${cfg.rn} to a well for each sample`,`Tap the ${REAGENT[cfg.reagent].n.toLowerCase()} bottle to pick it up. Move over a well. Press one time for one drop.`,{why:cfg.why1,view:bench}),
