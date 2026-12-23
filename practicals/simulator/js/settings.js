@@ -12,7 +12,7 @@ const SETUP={
  // The tests students can do, in the order of the menu.
  // Choose from: alcohol, aldehyde, carbonyl, acid, halo, alkene
  tests:['acid','alkene','halo','alcohol','carbonyl','aldehyde'],
- first:'acid',      // this test comes first, and its positive sample skips the other tests. The other tests open after it. Write '' to let students choose any order
- after:{aldehyde:'carbonyl'},   // the aldehyde test opens after the carbonyl test, because students need that result to choose a sample. Write {} for no rule
+ lock:true,         // true: each test opens after the one before it. false: students choose any order
+ away:'acid',       // the positive sample of this test is put away, because it gives no positive result in the other tests. Write '' for no rule
  pointers:false     // true: yellow arrows show where to go. false: like the real lab. Students can change this on the home page
 };
