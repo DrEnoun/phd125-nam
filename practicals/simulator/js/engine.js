@@ -32,7 +32,7 @@ E.init=()=>{
   cv.addEventListener('webglcontextlost',()=>{E.lost=setTimeout(()=>UI.toast('The picture stopped. Please reload the page. Your saved results stay.','bad'),2500)});cv.addEventListener('webglcontextrestored',()=>clearTimeout(E.lost));
   cv.addEventListener('pointerleave',()=>{$('#tip').hidden=true});
   cv.addEventListener('wheel',e=>{e.preventDefault();E.zoom(Math.exp(e.deltaY*.001))},{passive:false});
-  $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);
+  $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);$('#pl').onclick=()=>E.side(-1);$('#pr').onclick=()=>E.side(1);
   $('#drop').onclick=()=>E.putBack();
   addEventListener('keydown',e=>{if(e.key==='Escape')E.putBack()});
 };
@@ -43,13 +43,19 @@ E.view=v=>{ // v = {pos:[..],look:[..],w: width in cm that must stay visible}
   if(!v)return;E.last=v;E.moved(false);if(v.m&&$('#gl').clientWidth<700)v=v.m; // v.m: the view for a phone
   const look=V(...v.look),d=V(...v.pos).sub(look).multiplyScalar(1.46);
   const W=v.w||14,need=W*(W>12&&!v.tight?1.28:1)/2/Math.tan(E.cam.fov*Math.PI/360)/E.cam.aspect;
-  const L=Math.max(d.length(),need);E.v={pos:look.clone().add(d.setLength(L)),look};
+  const L=Math.max(d.length(),need,(v.h||0)/2/Math.tan(E.cam.fov*Math.PI/360));E.v={pos:look.clone().add(d.setLength(L)),look};
   if(calm||E.snap){E.cur.pos.copy(E.v.pos);E.cur.look.copy(E.v.look)}
 };
 /* the Reset view button also shows on a phone while a tool is in the hand, once the view was moved */
 E.moved=v=>$('#stage').classList.toggle('moved',v);
 E.zoom=f=>{E.moved(true);const d=E.v.pos.clone().sub(E.v.look),l=clamp(d.length()*f,9,130);E.v.pos=E.v.look.clone().add(d.setLength(l))};
 E.orbit=(dx,dy)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.05,1.5);s.theta=clamp(s.theta,-1.5,1.5);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s))};
+/* slide the view along the bench, up to the things at its ends. px: the picture follows a finger */
+E.ends=()=>{const L=E.lab;if(!L.ends){const x=[...L.picks,...L.zones.filter(z=>!z.parent).map(z=>z.mesh)].map(o=>(o.userData.hp||o.getWorldPosition(V(0,0,0))).x);L.ends=[Math.min(-6,...x),Math.max(6,...x)]}return L.ends};
+E.pan=(dx,dz,now)=>{const[a,b]=E.ends(),v=E.v,x=clamp(v.look.x+dx,a,b)-v.look.x,z=clamp(v.look.z+dz,-6,12)-v.look.z;if(!x&&!z)return;E.moved(true);for(const p of now?[v.pos,v.look,E.cur.pos,E.cur.look]:[v.pos,v.look]){p.x+=x;p.z+=z}};
+E.cmpx=()=>2*E.v.pos.distanceTo(E.v.look)*Math.tan(E.cam.fov*Math.PI/360)/$('#gl').clientHeight;
+E.slide=(dx,dy)=>{const k=E.cmpx(),d=E.v.pos.clone().sub(E.v.look).normalize();E.pan(-dx*k,-dy*k/Math.max(.35,d.y),true)};
+E.side=s=>E.lab?.picks&&E.pan(s*E.cmpx()*$('#gl').clientWidth*.5,0);
 /* come close to point p. p stays at the same place on the screen, so the next press still hits it */
 E.close=(p,d)=>{if(E.cl&&E.ck>.25&&E.time<E.cl.t+.3)E.cl.t=E.time+1.7;else E.cl={p,d,t:E.time+1.7}};
 E.cast=(meshes)=>{const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);return E.ray.intersectObjects(meshes,true)};
@@ -74,15 +80,16 @@ E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;if(e.isPrim
   if(o){if(o.userData.tool){E.take(o);E.press=true}else if(o.userData.drag){dragObj=o}else E.lab.pick?.(o.userData.pick,o);return}
   if(E.lab.surf){const s=E.zoneAt();if(s&&E.lab.surf('down',s.z,s.pt)!==false){E.surf=true;return}}
   dragObj='orbit'};
-const mid=()=>{const [a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
+const mid=()=>{const [a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x)}};
 E.move=e=>{if(!E.lab||!E.lab.picks)return;const p=pts.get(e.pointerId),dx=p?e.clientX-p.x:0,dy=p?e.clientY-p.y:0;if(p){p.x=e.clientX;p.y=e.clientY}setPtr(e);if((E.off.x||E.off.y)&&Math.hypot(E.ptr.x-E.sx,E.ptr.y-E.sy)>12){E.off={x:0,y:0};setPtr(e)} // the finger slides: the tip comes to the finger
-  if(pts.size===2){const m=mid();E.zoom(gest.d/m.d);E.orbit(m.x-gest.x,m.y-gest.y);gest=m;return}
-  if(p&&dragObj==='orbit')E.orbit(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
+  if(pts.size===2){const m=mid();E.zoom(gest.d/m.d);E.slide(m.x-gest.x,m.y-gest.y);let t=m.a-gest.a;t=Math.atan2(Math.sin(t),Math.cos(t));E.orbit(t/.006,0); // two fingers: move, zoom and turn
+    gest=m;return}
+  if(p&&dragObj==='orbit')(e.pointerType==='mouse'?E.orbit:E.slide)(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
   if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}};
 /* is the finger over the rack that the tube in the hand came from? A tall tube that still floats over the water bath can hide the rack behind it, so this counts before a grip on the tube */
 E.home=()=>{const k=E.held?.userData.pick,r=k&&E.lab?.racks?.find(r=>r.for.includes(k));return !!r&&E.cast([r.mesh]).length>0&&!E.zoneAt()};
-E.shaken=()=>{const s=UI.step?.shake;return!s||s.small||E.lab.tubes[E.held.userData.pick]?.m.shook>=4};
+E.shaken=()=>{const s=UI.step?.shake;return!s||s.small||E.lab.tubes[E.held?.userData.pick]?.m.shook>=4};
 /* the finger lifts: a tap on the rack puts the tube back, and so does a slide that ends there. A slide that ends over a bath or a bottle puts it there */
 E.drop=()=>{const o=E.held,rk=E.rk;E.rk=null;if(!o||!E.lab.tubes?.[o.userData.pick]||o!==(rk||o))return;const back=()=>{E.putBack();Snd.click();UI.check()};
   if(!E.far){if(rk)back();return}
@@ -111,6 +118,7 @@ E.tick=dt=>{E.time+=dt;const L=E.lab;
     if(E.press)E.swipe(dt);const fast=E.press&&E.far&&E.rest<.14&&!(E.lock&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<12);
     if(fast&&s?.z.center){s=null;E.lock=null} // while the finger slides, the tool stays under it. It goes down only where the finger rests
     let pulse=false;if(E.press){const id=s?.z.id;if(E.pz===undefined)E.pz=id||null;else if(id!==E.pz)E.pz=null;if(E.far&&id&&E.pz===null&&E.rest>.22){pulse=true;E.pz=id}}
+    if(E.press&&!E.mouse&&E.far&&!s){const w=$('#gl').clientWidth,m=Math.min(44,w*.12),q=E.ptr.x<m?E.ptr.x/m-1:E.ptr.x>w-m?1-(w-E.ptr.x)/m:0;E.edge=q?(E.edge||0)+dt:0;if(E.edge>.3&&E.shaken())E.pan(clamp(q,-1,1)*dt*15,0,true)}else E.edge=0; // a tool at the edge of the picture: the view moves along
     if(!E.press)E.lock=null;else if(E.lock&&L.zones.includes(E.lock)&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<(E.mouse?26:12))s={z:E.lock,pt:typeof E.lock.center==='function'?E.lock.center(u.pick):s?.pt||E.lock.center.clone()};else if(s?.z.center){E.lock=s.z;E.dx=E.ptr.x;E.dy=E.ptr.y}else E.lock=null;
     if(s)pt=s.pt;else{plane.constant=-(u.lift||2.2);const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);pt=E.ray.ray.intersectPlane(plane,V(0,0,0))||o.position.clone();if(pt.z<-9||pt.y<0){const r=E.ray.ray,k=(-9-r.origin.z)/r.direction.z;if(k>0)r.at(k,pt)}pt.y=Math.min(pt.y,24);pt.x=clamp(pt.x,-32,34);if(pt.z>16){const r=E.ray.ray,k=(16-r.origin.z)/r.direction.z,q=r.at(k,V(0,0,0));if(k>0&&q.y>1)pt.copy(q);else pt.z=16}pt.z=clamp(pt.z,-9,24)}
     const up=s?(s.z.center?0:(u.gap??(E.press?0:.7))):0,t=pt.clone();t.y+=up;
@@ -158,7 +166,7 @@ const UI={step:null,
     const n=$('#now');n.hidden=!s;if(s)n.innerHTML=`<span class="n"><small>STEP</small>${i+1}</span><b>${UI.mark(s.t)}</b><p>${s.how}</p>${s.why?`<details><summary>Dr. NAM says: why?</summary><p>${s.why}</p></details>`:''}`;
     $('#redos').innerHTML=s?`<div class="redo"><button class="btn" id="redo">↺ Restart this step</button>${L.snaps?.slice(0,i).some(Boolean)?'<button class="btn" id="prev">‹ Go back a step</button>':''}</div>`:'';if(s){$('#redo').onclick=()=>UI.redo(i);const p=$('#prev');if(p)p.onclick=()=>{let k=i-1;while(k>0&&!L.snaps[k])k--;UI.redo(k)}}
     if(s?.view){const v=s.view;setTimeout(()=>{if(UI.step===s)E.view(v)},first?0:500)}
-    $('#ctl').innerHTML='';s?.ui?.($('#ctl'));$('#panel').scrollTop=0;
+    $('#ctl').innerHTML='';s?.ui?.($('#ctl'));const wk=!s||!!$('#ctl').querySelector('.recrow,.opts,table,p,input,select,textarea,.go+.go');if($('#app').classList.contains('work')!==wk){$('#app').classList.toggle('work',wk);E.resize()}$('#panel').scrollTop=0;
     if(!s)UI.report(L)},
   /* start step k again from the way the bench was when that step began */
   redo(k){const L=UI.lab,s=L?.snaps?.[k];if(!s)return;E.putBack();E.cl=null;L.unsnap(s);L.steps.forEach((q,j)=>{q.ok=j<k});$('#hud').innerHTML='';$('#rep').innerHTML='';UI.reported=false;UI.step=null;UI.i=undefined;UI.check();UI.toast(`Step ${k+1} starts again.`,'')},
