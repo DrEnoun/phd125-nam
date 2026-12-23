@@ -101,3 +101,4 @@ body{font-weight:500}h1,h2,h3{font-weight:900;line-height:1.12}
 
 #pad{position:absolute;right:8px;top:72px;z-index:3;display:flex;align-items:center;gap:4px;background:#fff;color:#14203c;border-radius:99px;box-shadow:0 2px 8px #0005;padding:3px}#pad button{width:46px;height:46px;border:0;border-radius:50%;background:#437a10;color:#fff;font:900 26px/1 Nunito,sans-serif;padding:0}#pad button:active{background:#38680c}#pad span{text-align:center;font-size:14px;font-weight:700;line-height:1.2;min-width:112px}#pad b{color:#437a10;font-weight:900;font-size:16px}#pad small{display:block;font-size:13px}
 @media(max-width:820px){#pad{top:50px}}@media(min-width:821px){#shk.small{display:none}}@media(max-width:380px){#stage:has(#drop:not([hidden])) #shk{bottom:62px!important}}
+#cards button.wait{background:#e3e8ef}#cards button.wait b,#cards button.wait span{opacity:.62}#cards button.wait i{color:#14203c}
