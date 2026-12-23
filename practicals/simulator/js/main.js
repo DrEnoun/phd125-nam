@@ -12,10 +12,15 @@ const UNIT={ // cards: [lab, small tag on the card]
 const PRACTICALS=SETUP.practicals.filter(k=>UNIT[k]).map(k=>({id:k,...UNIT[k]}));
 const App={
  home(k){P2.load();if(E.r)E.unload();$('#app').className='home';$('#home').hidden=false;document.title=APP;if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}
-  const b=store.get('best',{}),md=$('#mode'),dm=()=>{const on=store.get('pointers',SETUP.pointers);md.textContent=on?'Pointers: on. The lab shows you where to go':'Pointers: off. Like the real lab';md.setAttribute('aria-pressed',on)},gx=$('#gfx'),low=()=>E.low??store.get('light',false),gt=()=>gx.textContent=low()?'Picture: light, for slower phones':'Picture: best';
+  const md=$('#mode'),dm=()=>{const on=store.get('pointers',SETUP.pointers);md.textContent=on?'Pointers: on. The lab shows you where to go':'Pointers: off. Like the real lab';md.setAttribute('aria-pressed',on)},gx=$('#gfx'),low=()=>E.low??store.get('light',false),gt=()=>gx.textContent=low()?'Picture: light, for slower phones':'Picture: best';
   dm();gt();gx.onclick=()=>{const v=!low();if(E.r)E.setLow(v,true);else{E.low=v;store.set('light',v)}gt()};md.onclick=()=>{store.set('pointers',!store.get('pointers',SETUP.pointers));dm()};
+  App.list();Deck.open(k||App.at)},
+ /* the list of all parts, with what is done */
+ list(){const b=store.get('best',{});
   const st=(k)=>b[k]!=null?`<i>${/res/.test(k)?'Best answer score':'Done. Technique'} ${b[k]}%</i>`:P2.wait(k)?`<i>Opens after test ${SETUP.tests.indexOf(P2.wait(k))+1}</i>`:SETUP.lock&&T2[k]&&!P2.s.order.includes(k)?`<i>${P2.s.order.length?'Next test':'Start here'}</i>`:'';
-  $('#cards').innerHTML=PRACTICALS.map(p=>`<h2 id="p-${p.id}">${p.t}</h2><p>${p.p}</p>`+p.cards.map(([k,g])=>`<button data-k="${k}"${P2.wait(k)?' class="wait"':''}><u>${g}</u><b>${CARD[k][0]}</b><span>${CARD[k][1]}</span>${st(k)}</button>`).join('')).join('');Deck.open(k||App.at)},
+  $('#cards').innerHTML=PRACTICALS.map(p=>`<h2 id="p-${p.id}">${p.t}</h2><p>${p.p}</p>`+p.cards.map(([k,g])=>`<button data-k="${k}"${P2.wait(k)?' class="wait"':''}><u>${g}</u><b>${CARD[k][0]}</b><span>${CARD[k][1]}</span>${st(k)}</button>`).join('')).join('')},
+ /* start one practical again: its scores and its notebook */
+ clear(id){forget(PRACTICALS.find(p=>p.id===id).cards.map(c=>c[0]));({models:P1,groups:P2,enzyme:P3,tlc:P4})[id].reset();App.list()},
  /* the part of a practical that comes next for this student, and how many are done */
  next(id){const b=store.get('best',{}),c=PRACTICALS.find(p=>p.id===id).cards.map(c=>c[0]),n=c.filter(k=>b[k]!=null).length;return{k:c.find(k=>b[k]==null&&!P2.wait(k))||c[0],n,of:c.length}},
  open(k){P2.load();App.at=PRACTICALS.find(p=>p.cards.some(c=>c[0]===k))?.id;const w=P2.wait(k);if(w)k=w;if(T2[k]&&!P2.left(k).length)k='results';
