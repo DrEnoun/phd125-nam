@@ -1,9 +1,11 @@
 /* Home screen, routing and the main loop. To add a practical: write js/lab-*.js, load it in index.html, and add its cards here. */
 const APP=SETUP.app;
-const CARD={alcohol:['Test for alcohols','Acidified potassium dichromate'],aldehyde:['Test for aldehydes',"Tollens' reagent"],carbonyl:['Test for carbonyl groups',"Brady's reagent"],acid:['Test for carboxylic acids','Sodium hydrogen carbonate'],halo:['Test for haloalkanes','Ethanol and silver nitrate'],alkene:['Test for unsaturated hydrocarbons','Bromine water'],results:['Results and answer','Your results table, and the functional group of each sample'],
+const CARD={mol0:['Know your model kit','How many bonds each ball makes'],mol1:['Simple hydrocarbons','Methane, ethane, propane, butane'],mol2:['Unsaturated hydrocarbon','cis and trans 2-butene'],mol3:['Alkane and cycloalkane','Hexane, then the cyclohexane chair and boat'],
+ alcohol:['Test for alcohols','Acidified potassium dichromate'],aldehyde:['Test for aldehydes',"Tollens' reagent"],carbonyl:['Test for carbonyl groups',"Brady's reagent"],acid:['Test for carboxylic acids','Sodium hydrogen carbonate'],halo:['Test for haloalkanes','Ethanol and silver nitrate'],alkene:['Test for unsaturated hydrocarbons','Bromine water'],results:['Results and answer','Your results table, and the functional group of each sample'],
  enztemp:['Effect of temperature','Ice bath, 37 °C and 70 °C'],enzph:['Effect of pH','Acidic, neutral and alkaline'],enzres:['Results and conclusion','Your two result tables'],
  tlc:['Find the painkillers in a tablet','Spot, run, look under UV light, calculate Rf']};
 const UNIT={ // cards: [lab, small tag on the card]
+ models:{n:SETUP.models.name,t:SETUP.models.title,p:SETUP.models.intro,cards:[0,1,2,3].map(i=>['mol'+i,`Part ${i+1} of 4`])},
  groups:{n:SETUP.name,t:SETUP.title,p:SETUP.intro,cards:[...SETUP.tests.map((k,i)=>[k,`Test ${i+1} of ${SETUP.tests.length}`]),['results','Final step']]},
  enzyme:{n:SETUP.enzyme.name,t:SETUP.enzyme.title,p:SETUP.enzyme.intro,cards:[['enztemp','Part 1 of 2'],['enzph','Part 2 of 2'],['enzres','Final step']]},
  tlc:{n:SETUP.tlc.name,t:SETUP.tlc.title,p:SETUP.tlc.intro,cards:[['tlc','One practical']]}};

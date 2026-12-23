@@ -68,5 +68,10 @@ const P={
  /* viewing box with a short-wave UV lamp on top */
  uvbox(){const k=mat('#26282c',.5,.2),L=new THREE.MeshBasicMaterial({color:'#3a2f55',toneMapped:false}),g=grp(blob(5.6,4.4),box(10.6,.5,8,k,0,.25,0,.1),box(10.6,12,.5,k,0,6,-3.8,.1),box(.5,12,5.2,k,-5.1,6,-1.4,.1),box(.5,12,5.2,k,5.1,6,-1.4,.1),box(10.6,2.2,3.6,k,0,12.6,-2.1,.2),box(8.6,.25,2.2,L,0,11.4,-2,.05));g.children[6].material=L;const t=tag('UV LAMP 254 nm',6.4,1.2,0,12.7,-.28,'#f7f6f2','#4c1d95',.62);g.add(t);const s=cyl(.42,.35,mat('#c2410c',.4),4.4,12.6,-.2);s.rotation.x=Math.PI/2;g.add(s);g.userData={on(v){L.color.set(v?'#b79bff':'#3a2f55')}};return g},
  iodine(r=4.8,h=11.6){const g=P.beaker(r,h);g.userData.set(0);const m=mat('#2a1a33',.35,.4);for(let i=0;i<34;i++){const a=i*2.4,q=(i%7)/7*(r-1.1),b=mesh(new THREE.OctahedronGeometry(.17+(i%3)*.07),m,Math.cos(a)*q,.32,Math.sin(a)*q,false);b.rotation.set(i,i*2,i*3);g.add(b)}
-  const v=mesh(new THREE.CylinderGeometry(r-.3,r-.3,h-1.5,40,1,false),new THREE.MeshBasicMaterial({color:'#8a4b8f',transparent:true,opacity:.13,depthWrite:false}),0,h/2,0,false);v.renderOrder=1;const w=wrap(r+.02,1.25,.95,.95,label('IODINE',4,1.25,'#f7f6f2','#5b2a6b',.6));w.renderOrder=6;g.add(v,w);return g}
+  const v=mesh(new THREE.CylinderGeometry(r-.3,r-.3,h-1.5,40,1,false),new THREE.MeshBasicMaterial({color:'#8a4b8f',transparent:true,opacity:.13,depthWrite:false}),0,h/2,0,false);v.renderOrder=1;const w=wrap(r+.02,1.25,.95,.95,label('IODINE',4,1.25,'#f7f6f2','#5b2a6b',.6));w.renderOrder=6;g.add(v,w);return g},
+ /* ball of the model kit with one short peg below it. The origin is the center of the ball */
+ ball(c,r=.95){return mesh(new THREE.SphereGeometry(r,36,24),coat(c,.28,.7),0,0,0)},
+ /* open box of the model kit. put(i): makes one thing in the box */
+ kitbox(t,put,n=5,bg='#dfe3e6'){const m=coat(bg,.4,.3),w=3.7,d=3.5,h=1.7,g=grp(blob(w/2,d/2),box(w,.2,d,m,0,.12,0,.05));for(const[x,z,a,b]of[[-w/2+.1,0,.2,d],[w/2-.1,0,.2,d],[0,-d/2+.1,w,.2],[0,d/2-.1,w,.2]])g.add(box(a,h,b,m,x,h/2,z,.05));for(let i=0;i<n;i++){const o=put(i);if(o){o.position.add(V((i%2?.72:-.72)+(i>3?.7:0),1.15+(i>3?.7:0),(i%4<2?-.7:.62)+(i>3?.2:0)));g.add(o)}}
+  g.add(tag(t,3.3,1.05,0,.86,d/2+.02,'#f7f6f2','#1a1a1a',.62));return g}
 };
