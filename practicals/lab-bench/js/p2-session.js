@@ -1,0 +1,31 @@
+/* Practical 2 notebook: six unlabeled samples A to F, kept for all the tests until the student asks for a new set. */
+const LET=[...'ABCDEF'].slice(0,SETUP.samples.length);
+const T2={ // o: what the student can record. o[pos] is the positive result in the lab manual.
+ alcohol:{t:'Alcohols',h:'Dichromate',o:['Orange turned green','Stayed orange'],see:m=>m.green>.45?0:1},
+ aldehyde:{t:'Aldehydes',h:'Tollens',o:['Silver mirror','Weak or patchy mirror','No mirror','Black or brown solid'],see:m=>m.black>.3||m.dissolved<.9?3:m.mirror>=.75?0:m.mirror>.12?1:2},
+ carbonyl:{t:'Carbonyl groups',h:'2,4-DNPH',o:['Orange precipitate','No precipitate'],see:m=>m.dn>.12?0:1},
+ acid:{t:'Carboxylic acids',h:'NaHCO₃',o:['Bubbles','No bubbles'],see:m=>m.fizzed?0:1},
+ halo:{t:'Haloalkanes',h:'AgNO₃',o:['Precipitate','No precipitate'],see:m=>m.agbr>.25?0:1},
+ alkene:{t:'Unsaturated hydrocarbons',h:'Br₂ water',o:['Turned colorless','Stayed orange-brown'],see:m=>m.bromine<.35?0:1}};
+for(const t in T2)if(!SETUP.tests.includes(t))delete T2[t];
+const P2={
+ load(){const s=store.get('p2',null);if(s?.key&&[...LET.map(l=>s.key[l])].sort().join()===[...SETUP.samples].sort().join()&&Object.keys(s.key).length===LET.length)P2.s=s;else P2.reset();return P2.s},
+ reset(){const k=SETUP.mix?shuffle([...SETUP.samples]):SETUP.samples;P2.s={key:Object.fromEntries(LET.map((l,i)=>[l,k[i]])),rec:{},out:{},name:{},order:[],bad:{drop:0,sink:0,gog:0},why:''};store.set('best',{});P2.save()},
+ save(){store.set('p2',P2.s)},
+ left(){return LET.filter(l=>!P2.s.out[l])},
+ rec(t,l,o,a){(P2.s.rec[l]=P2.s.rec[l]||{})[t]={o,a};if(!P2.s.order.includes(t))P2.s.order.push(t);P2.save()},
+ mark(l,t){const r=P2.s.rec[l]?.[t];return r?(r.o===0?'+':t==='aldehyde'&&r.o!==2?'?':'–'):''},
+ table(){return`<table class="res"><thead><tr><th></th>${Object.values(T2).map(t=>`<th>${t.h}</th>`).join('')}</tr></thead>${LET.map(l=>`<tr><td><b>${l}</b></td>${Object.keys(T2).map(t=>`<td>${P2.mark(l,t)}</td>`).join('')}</tr>`).join('')}</table>`}
+};
+/* bench parts that every Practical 2 test shares */
+const P2Bench=(L,test)=>{L.test=test;L.S=P2.left();
+ L.addSamples=(z=7,x0=0,w=3.1)=>L.S.forEach((l,i)=>L.addVial(l,x0+(i-(L.S.length-1)/2)*w,{z,kind:P2.s.key[l],label:l,say:'sample '+l,band:'#ffd23c'}));
+ L.recorded=false;L.canDiscard=()=>L.recorded;
+ /* record exactly what they see. Nobody tells them if it is right, as in the real lab */
+ L.stepRecord=(items,o)=>({t:'Observe and record your results',how:o.how,view:o.view,ui:e=>{o.pre?.();E.putBack();for(const l in L.vials)L.vials[l].b.visible=false;for(const h of['amt','shake','drop'])UI.hud(h,null);const T=T2[test],a={},b=document.createElement('div');e.append(b);const list=items();
+   const draw=()=>{b.innerHTML=list.map(([l])=>`<div class="recrow${T.o.length>2?' tall':''}"><b>${l}</b>${T.o.map((t,i)=>`<button data-l="${l}" data-i="${i}" aria-pressed="${a[l]===i}">${t}</button>`).join('')}</div>`).join('')};draw();
+   b.onclick=v=>{const q=v.target.closest('button');if(!q)return;a[q.dataset.l]=+q.dataset.i;Snd.click();draw()};
+   UI.btn(e,'Save in my results table',()=>{const miss=list.filter(([l])=>a[l]===undefined).map(q=>q[0]);if(miss.length){UI.toast('Still missing: sample '+miss.join(', '),'');return}list.forEach(([l,m])=>P2.rec(test,l,a[l],T.see(m())));L.pos=list.filter(([l])=>a[l]===0).map(q=>q[0]);L.recorded=true;UI.check()})},done:()=>L.recorded});
+ L.stepRemove=view=>({t:'Remove a sample, if you can',how:'If <b>only one</b> sample gives a positive result, remove it from further testing.',view,ui:e=>{const w=document.createElement('div');w.className='opts two';w.innerHTML=[...L.S.map(l=>`<button data-l="${l}">Remove ${l}</button>`),'<button data-l="">Remove none</button>'].join('');e.append(w);w.onclick=v=>{const b=v.target.closest('button');if(!b)return;const l=b.dataset.l;if(l){P2.s.out[l]=test;P2.save();const q=L.vials[l];if(q)q.b.visible=false}L.removed=true;UI.check()}},done:()=>L.removed});
+ L.tally=()=>{if(L.tallied)return;L.tallied=1;const b=P2.s.bad;b.drop+=L.dropsBad;b.sink+=L.flags.sink?1:0;b.gog+=L.noGog?1:0;P2.save()};
+ return L};

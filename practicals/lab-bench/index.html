@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dr. NAM 3D Lab Bench</title>
+<meta name="claude:search" content="A hands-on 3D organic chemistry lab simulation for functional group tests. Students pick up droppers, bottles and test tubes, count drops, warm tubes in a water bath, and see the color change, bubbles, precipitate or silver mirror. Technique decides the result, and students must find the functional group in six unlabeled samples, A to F, as in the real practical. Realistic glassware on a dark lab bench with soft light, in the style of the Dr. NAM 3D lab videos. Also known as a lab simulator or chemistry practical.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="3D laboratory bench">
+    <canvas id="gl" tabindex="0" aria-label="Laboratory bench. Tap a tool to pick it up, then press and drag to use it."></canvas>
+    <div id="tip" hidden></div>
+    <div id="goal" hidden></div>
+    <div id="bar"><small id="course"></small><span id="pill"><i></i><b></b></span></div>
+    <img id="logo" src="logo.png" alt="Chemistry with Dr. NAM">
+    <div id="hud"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="cam">
+      <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zre">Reset view</button>
+    </div>
+    <button id="drop" hidden>Put it back</button>
+  </section>
+  <aside id="panel" aria-label="Lab guide"></aside>
+  <main id="home">
+    <header><h1 id="app-name">Dr. NAM 3D Lab Bench</h1>
+    <p>Pick up the tools and do the work with your own hands. Your technique decides your result.</p>
+    <div class="two"><button class="btn" id="mode"></button><button class="btn" id="gfx"></button></div></header>
+    <nav id="cards" aria-label="Choose a lab"></nav>
+    <p class="by"><a href="../">⌂ Back to the Practical Lab</a><br>Chemistry with Dr. NAM. A practice simulation. Follow your own lab manual and the safety rules in the real lab.</p>
+  </main>
+  <p id="load">Setting up the bench…</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/props.js"></script>
+<script src="js/chem-props.js"></script>
+<script src="js/chem-core.js"></script>
+<script src="js/chem-bench.js"></script>
+<script src="js/p2-session.js"></script>
+<script src="js/lab-p2-tile.js"></script>
+<script src="js/lab-p2-tubes.js"></script>
+<script src="js/lab-p2-heat.js"></script>
+<script src="js/lab-p2-results.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
