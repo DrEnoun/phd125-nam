@@ -8,7 +8,7 @@ Self-instructional materials for PHD125 Pharmaceutical Organic Chemistry (Facult
 
 - `index.html` · the hub, grouped by AIMS chapter (Chapters 1–8), then "Beyond the syllabus" (x1 Nucleic Acids, x2 Lipid Metabolism, x3 VSEPR Theory)
 - `ch1/` … `ch8/` · one folder per AIMS chapter: `pre/`, `slides/`, `post/`, `tutorial/`, `game/`
-- `practicals/` · Practical Lab page; `practicals/simulator/` is the Organic Chemistry Practical Simulator for Practical 2 (course name, samples and tests are set in its `js/settings.js`)
+- `practicals/` · Practical Lab page; `practicals/simulator/` is the Organic Chemistry Practical Simulator for Practical 2 (no course name inside, so the same link can be opened or embedded in any course; samples and tests are set in its `js/settings.js`)
 - `x1/` … `x3/` · extras: `slides/`, `tutorial/`, `game/` only
 - `downloads/` · printable PDFs (student pages followed by the answer key)
 - `js/`, `img/`, `leaderboard/` · shared with PHD115, renamed for PHD125 (storage keys use `phd125:` and `nam125:` so the two hubs never mix on the same browser)

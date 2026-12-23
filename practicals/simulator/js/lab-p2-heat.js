@@ -1,4 +1,4 @@
-/* PHD125 Practical 2: tests that need a water bath. Aldehydes (Tollens' reagent) and haloalkanes (silver nitrate). In the bath, 1 second = 1 minute. */
+/* Functional group practical: tests that need a water bath. Aldehydes (Tollens' reagent) and haloalkanes (silver nitrate). In the bath, 1 second = 1 minute. */
 const putTube=(L,t,at,where)=>{t.where=where;t.g.userData.hp=V(...at);E.putBack();Snd.click();UI.check()};
 const homes=L=>{for(const t of Object.values(L.tubes))t.home=t.g.position.clone();L.onTakeX=o=>{const t=L.tubes[o.userData.pick];if(t){t.where=null;o.userData.hp=t.home.clone()}}};
 

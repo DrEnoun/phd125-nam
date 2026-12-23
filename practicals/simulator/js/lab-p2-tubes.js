@@ -1,4 +1,4 @@
-/* PHD125 Practical 2: test tube tests for carboxylic acids and unsaturated hydrocarbons. One tube for each remaining sample. */
+/* Functional group practical: test tube tests for carboxylic acids and unsaturated hydrocarbons. One tube for each remaining sample. */
 const TV={bench:{pos:[.5,15.5,29],look:[.5,4.2,0],w:27},bung:{pos:[0,11,20],look:[0,4,-3],w:18},tubes:{pos:[0,7.4,15.5],look:[0,3.6,-3.6],w:17},waste:{pos:[7,21,32],look:[7,4.5,.5],w:30}};
 const tubeSet=L=>{const S=L.S;L.addSamples();L.addRack(S.map(l=>({id:'t'+l,name:'Tube '+l,label:l,band:'#ffd23c',tool:'Tube '+l})),-3.6,2.8);L.addDroppers(11.4,1,12.3,6.4);L.addGoggles(-12.5,4.2);L.addWaste(17.8,-1,-20,0);return S.map(l=>['t'+l,l])};
 
