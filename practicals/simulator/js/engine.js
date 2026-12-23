@@ -31,7 +31,7 @@ E.init=()=>{
   $('#drop').onclick=()=>E.putBack();
   addEventListener('keydown',e=>{if(e.key==='Escape')E.putBack()});
 };
-E.resize=()=>{const c=$('#gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;E.r.setPixelRatio(E.low?1:Math.min(devicePixelRatio,innerWidth<800?1.75:2));E.r.setSize(w,h,false);E.cam.aspect=w/h;E.cam.updateProjectionMatrix();if(E.last)E.view(E.last);};
+E.resize=()=>{const c=$('#gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;E.r.setPixelRatio(E.low?1:Math.min(devicePixelRatio,E.mid?1.3:innerWidth<800?1.75:2));E.r.setSize(w,h,false);E.cam.aspect=w/h;E.cam.updateProjectionMatrix();if(E.last)E.view(E.last);};
 /* lighter picture for slower phones: fewer pixels and a smaller shadow */
 E.setLow=(v,keep)=>{E.low=v;if(keep)store.set('light',v);const s=E.sun.shadow;s.mapSize.set(v?1024:2048,v?1024:2048);s.map?.dispose();s.map=null;E.resize()};
 E.view=v=>{ // v = {pos:[..],look:[..],w: width in cm that must stay visible}
@@ -52,7 +52,7 @@ E.zoneAt=()=>{const L=E.lab,h=E.cast(L.zones.filter(z=>!z.off&&(!E.held||!z.for|
 const pts=new Map();let dragObj=null,gest=null;
 const setPtr=e=>{const b=$('#gl').getBoundingClientRect();E.ptr.x=e.clientX-b.left;E.ptr.y=e.clientY-b.top;E.ptr.on=true};
 E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;setPtr(e);try{$('#gl').setPointerCapture(e.pointerId)}catch{}
-  E.mouse=e.pointerType==='mouse';E.lock=null;Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  E.mouse=e.pointerType==='mouse';E.lock=null;E.swipeStart();Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){E.press=false;if(E.surf){E.lab.surf?.('up');E.surf=false}gest=mid();dragObj=null;return}
   if(e.button===2){dragObj='orbit';return}
   const o=E.pickAt(),z=E.held&&E.zoneAt();
@@ -66,6 +66,9 @@ E.move=e=>{if(!E.lab||!E.lab.picks)return;const p=pts.get(e.pointerId),dx=p?e.cl
   if(p&&dragObj==='orbit')E.orbit(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
   if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}};
+/* one swipe can do it all, as in the micro lab: pick up, slide to a place, rest a moment there, and the tool works */
+E.swipeStart=()=>{E.sx=E.ax=E.ptr.x;E.sy=E.ay=E.ptr.y;E.rest=0;E.far=false;E.pz=undefined};
+E.swipe=dt=>{const{x,y}=E.ptr;E.rest+=dt;if(Math.hypot(x-E.ax,y-E.ay)>6){E.ax=x;E.ay=y;E.rest=0}if(Math.hypot(x-E.sx,y-E.sy)>24)E.far=true};
 E.up=e=>{pts.delete(e.pointerId);if(!pts.size){E.press=false;dragObj=null;if(E.surf){E.surf=false;const s=E.zoneAt();E.lab?.surf?.('up',s?.z,s?.pt)}}};
 E.take=o=>{E.putBack(true);const u=o.userData;u.hp=u.hp||o.position.clone();u.hr=u.hr||o.rotation.clone();E.held=o;E.scene.attach(o);
   u.inner.position.y=u.flip?-u.H:0;$('#tip').hidden=true;$('#drop').hidden=false;$('#drop').textContent='Put back: '+u.name.toLowerCase();$('#gl').style.cursor='none';Snd.click();E.prev=null;E.lab.onTake?.(o)};
@@ -74,16 +77,20 @@ const plane=new THREE.Plane(V(0,1,0),0);
 E.tick=dt=>{E.time+=dt;const L=E.lab;
   const k=1-Math.exp(-dt*5);E.cur.pos.lerp(E.v.pos,k);E.cur.look.lerp(E.v.look,k);E.cam.position.copy(E.cur.pos);E.cam.lookAt(E.cur.look);
   const c=E.cl;// with a mouse: stay close while the tool is over a well or tube, go back when it leaves
-  if(c&&E.held&&E.mouse&&E.time<c.t){const z=E.prev?.z.id;if(z&&(L?.wells?.[z]||L?.tubes?.[z]))c.t=Math.max(c.t,E.time+.35);else c.t=Math.min(c.t,E.time+.3)}const on=c&&!calm&&E.time<c.t&&E.held;E.ck=(E.ck||0)+((on?1:0)-(E.ck||0))*(1-Math.exp(-dt*(on?2.6:2.2)));if(c&&E.ck>.002){E.cp=E.cp&&E.ck>.02?E.cp.lerp(c.p,1-Math.exp(-dt*6)):c.p.clone();const q=E.cam.position.distanceTo(E.cp),f=clamp(c.d/q,.55,1);E.cam.position.sub(E.cp).multiplyScalar(lerp(1,f,E.ck)).add(E.cp)}
+  if(c&&E.held&&E.mouse&&E.time<c.t){const z=E.prev?.z.id;if(z&&(L?.wells?.[z]||L?.tubes?.[z]))c.t=Math.max(c.t,E.time+.35);else c.t=Math.min(c.t,E.time+.3)}const on=c&&!calm&&E.mouse&&E.time<c.t&&E.held;E.ck=(E.ck||0)+((on?1:0)-(E.ck||0))*(1-Math.exp(-dt*(on?2.6:2.2)));if(c&&E.ck>.002){E.cp=E.cp&&E.ck>.02?E.cp.lerp(c.p,1-Math.exp(-dt*6)):c.p.clone();const q=E.cam.position.distanceTo(E.cp),f=clamp(c.d/q,.55,1);E.cam.position.sub(E.cp).multiplyScalar(lerp(1,f,E.ck)).add(E.cp)}
   E.cam.updateMatrixWorld();
   if(!L)return;
   if(E.held){const o=E.held,u=o.userData;let s=E.zoneAt(),pt;
     if(s&&s.z.for&&!s.z.for.includes(u.pick))s=null;
-    if(!E.press)E.lock=null;else if(E.lock&&L.zones.includes(E.lock)&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<26)s={z:E.lock,pt:typeof E.lock.center==='function'?E.lock.center(u.pick):s?.pt||E.lock.center.clone()};else if(s?.z.center){E.lock=s.z;E.dx=E.ptr.x;E.dy=E.ptr.y}else E.lock=null;
-    if(s)pt=s.pt;else{plane.constant=-(u.lift||2.2);const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);pt=E.ray.ray.intersectPlane(plane,V(0,0,0))||o.position.clone();pt.x=clamp(pt.x,-32,34);pt.z=clamp(pt.z,-9,16)}
+    if(E.press)E.swipe(dt);const fast=E.press&&E.far&&E.rest<.14&&!(E.lock&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<12);
+    if(fast&&s?.z.center){s=null;E.lock=null} // while the finger slides, the tool stays under it. It goes down only where the finger rests
+    let pulse=false;if(E.press){const id=s?.z.id;if(E.pz===undefined)E.pz=id||null;else if(id!==E.pz)E.pz=null;if(E.far&&id&&E.pz===null&&E.rest>.22){pulse=true;E.pz=id}}
+    if(!E.press)E.lock=null;else if(E.lock&&L.zones.includes(E.lock)&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<(E.mouse?26:12))s={z:E.lock,pt:typeof E.lock.center==='function'?E.lock.center(u.pick):s?.pt||E.lock.center.clone()};else if(s?.z.center){E.lock=s.z;E.dx=E.ptr.x;E.dy=E.ptr.y}else E.lock=null;
+    if(s)pt=s.pt;else{plane.constant=-(u.lift||2.2);const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);pt=E.ray.ray.intersectPlane(plane,V(0,0,0))||o.position.clone();if(pt.z<-9||pt.y<0){const r=E.ray.ray,k=(-9-r.origin.z)/r.direction.z;if(k>0)r.at(k,pt)}pt.y=Math.min(pt.y,24);pt.x=clamp(pt.x,-32,34);if(pt.z>16){const r=E.ray.ray,k=(16-r.origin.z)/r.direction.z,q=r.at(k,V(0,0,0));if(k>0&&q.y>1)pt.copy(q);else pt.z=16}pt.z=clamp(pt.z,-9,24)}
     const up=s?(s.z.center?0:(u.gap??(E.press?0:.7))):0,t=pt.clone();t.y+=up;
-    const f=E.press&&s&&!s.z.center?1:1-Math.exp(-dt*18);o.position.lerp(t,f);
+    E.gl=E.press&&!s?Math.min(1,(E.gl||0)+dt*9):0;const f=E.press&&s&&!s.z.center?1:Math.max(E.gl,1-Math.exp(-dt*18));o.position.lerp(t,f);
     const r=u.rot||[.5,0,-.5];o.rotation.x=lerp(o.rotation.x,r[0],.25);o.rotation.y=lerp(o.rotation.y,r[1],.25);o.rotation.z=lerp(o.rotation.z,r[2],.25);
+    if(pulse)L.use?.(u.pick,s.z.id,pt,false,0,null);
     const same=E.prev&&s&&E.prev.z===s.z;L.use?.(u.pick,s?.z.id||null,pt,E.press,dt,same&&E.prev.press===E.press?E.prev.pt:null);
     E.prev=s?{z:s.z,pt:pt.clone(),press:E.press}:null}
   L.tick?.(dt);
