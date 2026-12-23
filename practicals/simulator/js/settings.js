@@ -1,7 +1,7 @@
 /* SETTINGS FOR LECTURERS. Change only this file to reuse the lab in another course.
    Keep the quotes and commas as they are. After a change, press "Start again with a new set of samples" once. */
 const SETUP={
- app:'Dr. NAM 3D Lab Bench',
+ app:'Organic Chemistry Practical Simulator',
  course:'PHD125 Pharmaceutical Organic Chemistry · Practical 2',   // small line at the top of each lab
  title:'PHD125 Practical 2: functional group tests',   // for example 'Micro-credential Unit 3: identify an unknown'
  intro:'You have unlabeled samples. Plan the order of your tests. Start with the least hazardous reagents.',
