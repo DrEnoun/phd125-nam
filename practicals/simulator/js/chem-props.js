@@ -20,14 +20,14 @@ const P={
   g.add(mesh(geo,b,0,h-.35,0),cyl(.36,.3,rubber(),0,h+.15,0),lathe(soft([[.36,0],[.46,.6],[.46,1.5],[.28,1.9],[0,1.98]],.26),rubber(),0,h+.2,0,32));
   if(stem){const l=liquid('z');l.setState(C3(color),C3(color),0,0,0,.75);const q=pipe(h-.6,l,false);q.userData.fill(2.6);g.add(q)}return g},
  /* small beaker that holds a portion of one sample */
- vial(name){const g=grp(blob(1.4)),c=lathe(soft([[0,.1],[1.2,.1],[1.3,.25],[1.3,1.75],[1.2,1.68],[0,1.66]],.1),flat('#eaf0f0',.12),0,0,0,48);c.renderOrder=1;c.castShadow=false;const gl=lathe(soft([[0,.02],[1.2,.02],[1.4,.22],[1.4,3.1],[1.52,3.35],[1.46,3.4],[1.32,3.15]],.12),glass(.05));gl.renderOrder=2;
-  const w=wrap(1.415,1.75,1.45,2.1,blabel({w:'SAMPLE',big:[name],max:400},760,460));w.renderOrder=3;g.add(c,gl,w);return g},
+ vial(name,hd='SAMPLE'){const g=grp(blob(1.4)),c=lathe(soft([[0,.1],[1.2,.1],[1.3,.25],[1.3,1.75],[1.2,1.68],[0,1.66]],.1),flat('#eaf0f0',.12),0,0,0,48);c.renderOrder=1;c.castShadow=false;const gl=lathe(soft([[0,.02],[1.2,.02],[1.4,.22],[1.4,3.1],[1.52,3.35],[1.46,3.4],[1.32,3.15]],.12),glass(.05));gl.renderOrder=2;
+  const w=wrap(1.415,1.75,1.45,2.1,blabel({w:hd,big:Array.isArray(name)?name:[name],max:400},760,460));w.renderOrder=3;g.add(c,gl,w);return g},
  /* glass dropper, origin at the tip */
  dropper(){const l=liquid('z');l.setState(C3(COLOR.clear),C3(COLOR.clear),0,0,0,.3);const g=pipe(8,l,true);g.add(bulb(7.1,.4/.34,RED()));g.userData.fill(0);return g},
  /* one dropper standing in a beaker. i chooses its place */
  rest(i,h=.05){const a=i*1.26+.4,r=i<5?.75:.25,d=grp(lathe([[.09,0],[.3,2.2],[.3,6]],glass(.07),0,0,0,20),bulb(5.6,.9,RED()));d.position.set(Math.cos(a)*r,.3+h,Math.sin(a)*r);d.rotation.set(Math.sin(a)*.13,0,-Math.cos(a)*.13);return d},
  /* beaker for droppers: n = how many stand in it at the start */
- cup(t='CLEAN\nDROPPERS',n=5){const g=grp(blob(1.85)),gl=lathe(soft([[0,.02],[1.6,.02],[1.8,.25],[1.8,4.2],[1.95,4.45],[1.88,4.5],[1.7,4.2]],.14),glass(.06));gl.renderOrder=4;for(let i=0;i<n;i++)g.add(P.rest(i,0));
+ cup(t='CLEAN\nDROPPERS',n=5,rest=P.rest){const g=grp(blob(1.85)),gl=lathe(soft([[0,.02],[1.6,.02],[1.8,.25],[1.8,4.2],[1.95,4.45],[1.88,4.5],[1.7,4.2]],.14),glass(.06));gl.renderOrder=4;for(let i=0;i<n;i++)g.add(rest(i,0));
   const w=wrap(1.815,1.9,2,2.1,label(t,3.8,1.9,'#f7f6f2','#1a1a1a',.3));w.renderOrder=5;g.add(gl,w);return g},
  waste(){const w=white(),r=2.9,h=8.2,g=grp(blob(r),lathe(soft([[0,.02],[r,.02],[r,h-1.9],[r-.75,h-.85],[r-.75,h-.1],[r-.55,h-.05],[r-.55,h+.25],[r-.75,h+.35],[r-.95,h+.3],[r-.95,h-1],[r-.35,h-2],[r-.35,.3],[0,.3]],.3,5),w));w.side=THREE.DoubleSide;
   const m=mat('#fff',.65,0,{envMapIntensity:.8,map:tex(1024,1024,(c,W,H)=>{c.fillStyle='#f2b10c';c.fillRect(0,0,W,H);c.strokeStyle='#161616';c.lineWidth=11;c.strokeRect(14,14,W-28,H-28);c.fillStyle='#161616';c.textAlign='center';c.textBaseline='middle';c.font=`700 230px ${FONT}`;c.fillText('WASTE',W/2,430,W*.72);c.font=`400 112px ${FONT}`;c.fillText('chemical waste',W/2,690)})});g.add(wrap(r+.015,4.1,3.15,1.95,m));return g},
@@ -54,5 +54,19 @@ const P={
  /* beaker full of ice and water */
  ice(r=3.3,h=6.6){const g=P.beaker(r,h);g.userData.set(.62);const m=new THREE.MeshPhysicalMaterial({color:'#e9f6fb',roughness:.12,transparent:true,opacity:.62,envMapIntensity:1.5,depthWrite:false});
   for(let i=0;i<26;i++){const a=i*2.4,q=(i%5?.55+.42*((i*7)%5)/5:.2)*(r-.95),s=1.05+((i*13)%7)/14,b=mesh(rgeo(s,s*.9,s,.16,2),m,Math.cos(a)*q,1.1+(i%4)*1.25,Math.sin(a)*q,false);b.rotation.set(i,i*1.7,i*.6);b.renderOrder=1;g.add(b)}
-  const w=wrap(r+.03,1.7,2.3,1.5,label('ICE',3,1.7,'#f7f6f2','#1f6fb0',.6));w.renderOrder=6;g.add(w);return g}
+  const w=wrap(r+.03,1.7,2.3,1.5,label('ICE',3,1.7,'#f7f6f2','#1f6fb0',.6));w.renderOrder=6;g.add(w);return g},
+ mortar(){const w=porcelain();w.side=THREE.DoubleSide;return grp(blob(2.6),lathe(soft([[0,.05],[1.5,.05],[1.6,.5],[2.5,1.7],[2.8,3.1],[2.62,3.2],[2.35,3.0],[2.05,1.9],[1.2,.95],[0,.8]],.2,4),w))},
+ pestle(){return lathe(soft([[0,0],[.5,.05],[.72,.5],[.6,1.1],[.32,1.7],[.3,5],[.42,5.6],[.36,6],[0,6.1]],.2,4),porcelain(),0,0,0,32)},
+ funnel(){const g=grp(),gl=lathe(soft([[.2,0],[.24,2.2],[2.3,4.9],[2.45,4.95],[2.3,4.75],[.3,2.1]],.1),glass(.06)),f=mat('#f4f2ec',.95,0,{side:THREE.DoubleSide});gl.renderOrder=4;g.add(lathe([[.05,2.35],[2.05,4.95]],f,0,0,0,40),gl);return g},
+ /* thin glass spotter, origin at the tip */
+ spotter(){const l=liquid('z');l.setState(C3(COLOR.clear),C3(COLOR.clear),0,0,0,.4);const q=mesh(new THREE.CylinderGeometry(.09,.07,3,14),l,0,1.6,0,false),g=grp(q,lathe([[.03,0],[.14,.7],[.16,8.5]],glass(.12,'#f2f6f6',.9),0,0,0,18));q.visible=false;g.children[1].renderOrder=3;g.userData.fill=v=>{q.visible=v>.02;q.scale.y=clamp(v/2.6,.1);q.position.y=.1+1.5*q.scale.y};return g},
+ restSpot(i,h=0){const a=i*1.26+.4,r=i<5?.8:.3,d=lathe([[.05,0],[.15,.7],[.16,8]],glass(.14,'#f2f6f6',.9),Math.cos(a)*r,.3+h,Math.sin(a)*r,14);d.renderOrder=3;d.rotation.set(Math.sin(a)*.12,0,-Math.cos(a)*.12);return d},
+ pencil(c='#e0a526',tip='#2b2b2b'){const g=grp(cyl(.22,7,mat(c,.45),0,5,0,.22,6),lathe([[0,.05],[.22,1.5]],mat('#e3c69a',.7),0,0,0,16),lathe([[0,0],[.075,.5]],mat(tip,.5),0,0,0,12),cyl(.23,.5,mat('#c9ccd0',.3,.8),0,8.6,0),cyl(.21,.55,mat('#c96f74',.7),0,9.1,0));return g},
+ pen(){return grp(cyl(.26,7.4,mat('#1f4fae',.3),0,5,0),lathe([[0,0],[.1,.3],[.25,1.3]],mat('#c9ccd0',.3,.8),0,0,0,16),cyl(.27,1.6,mat('#143a86',.3),0,8.2,0))},
+ jar(r=4.6,h=11.6){const g=P.beaker(r,h);g.userData.set(0);return g},
+ dish(r=5){const m=glass(.13,'#eef4f3',.8);return grp(lathe(soft([[0,.28],[r*.6,.1],[r,.55],[r+.05,.7],[r*.6,.26],[0,.42]],.2),m))},
+ /* viewing box with a short-wave UV lamp on top */
+ uvbox(){const k=mat('#26282c',.5,.2),L=new THREE.MeshBasicMaterial({color:'#3a2f55',toneMapped:false}),g=grp(blob(5.6,4.4),box(10.6,.5,8,k,0,.25,0,.1),box(10.6,12,.5,k,0,6,-3.8,.1),box(.5,12,5.2,k,-5.1,6,-1.4,.1),box(.5,12,5.2,k,5.1,6,-1.4,.1),box(10.6,2.2,3.6,k,0,12.6,-2.1,.2),box(8.6,.25,2.2,L,0,11.4,-2,.05));g.children[6].material=L;const t=tag('UV LAMP 254 nm',6.4,1.2,0,12.7,-.28,'#f7f6f2','#4c1d95',.62);g.add(t);const s=cyl(.42,.35,mat('#c2410c',.4),4.4,12.6,-.2);s.rotation.x=Math.PI/2;g.add(s);g.userData={on(v){L.color.set(v?'#b79bff':'#3a2f55')}};return g},
+ iodine(r=4.8,h=11.6){const g=P.beaker(r,h);g.userData.set(0);const m=mat('#2a1a33',.35,.4);for(let i=0;i<34;i++){const a=i*2.4,q=(i%7)/7*(r-1.1),b=mesh(new THREE.OctahedronGeometry(.17+(i%3)*.07),m,Math.cos(a)*q,.32,Math.sin(a)*q,false);b.rotation.set(i,i*2,i*3);g.add(b)}
+  const v=mesh(new THREE.CylinderGeometry(r-.3,r-.3,h-1.5,40,1,false),new THREE.MeshBasicMaterial({color:'#8a4b8f',transparent:true,opacity:.13,depthWrite:false}),0,h/2,0,false);v.renderOrder=1;const w=wrap(r+.02,1.25,.95,.95,label('IODINE',4,1.25,'#f7f6f2','#5b2a6b',.6));w.renderOrder=6;g.add(v,w);return g}
 };

@@ -1,10 +1,12 @@
 /* Home screen, routing and the main loop. To add a practical: write js/lab-*.js, load it in index.html, and add its cards here. */
 const APP=SETUP.app;
 const CARD={alcohol:['Test for alcohols','Acidified potassium dichromate'],aldehyde:['Test for aldehydes',"Tollens' reagent"],carbonyl:['Test for carbonyl groups',"Brady's reagent"],acid:['Test for carboxylic acids','Sodium hydrogen carbonate'],halo:['Test for haloalkanes','Ethanol and silver nitrate'],alkene:['Test for unsaturated hydrocarbons','Bromine water'],results:['Results and answer','Your results table, and the functional group of each sample'],
- enztemp:['Effect of temperature','Ice bath, 37 °C and 70 °C'],enzph:['Effect of pH','Acidic, neutral and alkaline'],enzres:['Results and conclusion','Your two result tables']};
+ enztemp:['Effect of temperature','Ice bath, 37 °C and 70 °C'],enzph:['Effect of pH','Acidic, neutral and alkaline'],enzres:['Results and conclusion','Your two result tables'],
+ tlc:['Find the painkillers in a tablet','Spot, run, look under UV light, calculate Rf']};
 const UNIT={ // cards: [lab, small tag on the card]
  groups:{n:SETUP.name,t:SETUP.title,p:SETUP.intro,cards:[...SETUP.tests.map((k,i)=>[k,`Test ${i+1} of ${SETUP.tests.length}`]),['results','Final step']]},
- enzyme:{n:SETUP.enzyme.name,t:SETUP.enzyme.title,p:SETUP.enzyme.intro,cards:[['enztemp','Part 1 of 2'],['enzph','Part 2 of 2'],['enzres','Final step']]}};
+ enzyme:{n:SETUP.enzyme.name,t:SETUP.enzyme.title,p:SETUP.enzyme.intro,cards:[['enztemp','Part 1 of 2'],['enzph','Part 2 of 2'],['enzres','Final step']]},
+ tlc:{n:SETUP.tlc.name,t:SETUP.tlc.title,p:SETUP.tlc.intro,cards:[['tlc','One practical']]}};
 const PRACTICALS=SETUP.practicals.filter(k=>UNIT[k]).map(k=>({id:k,...UNIT[k]}));
 const homeLab=()=>{const L=Bench({id:'home',start:{pos:[3,12,33],look:[1,6.6,0],w:27},steps:[]});L.build=()=>{const r=L.root;L.picks=[];
   const h=P.hotplate();h.position.set(8.5,0,-1);h.userData.lcd("65.0 °C",true);r.add(h);const b=P.beaker(3.2,7);b.position.set(8.5,2.7,-1);b.userData.set(.9);r.add(b);

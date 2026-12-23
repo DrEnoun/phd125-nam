@@ -18,7 +18,10 @@ const REAGENT={ // b: the label on the bottle. Strengths and hazard words come f
  hcl:{n:'Acidic solution',c:'#eef3f4',b:{band:'#c2410c',big:['ACIDIC'],small:['hydrochloric acid','0.1 M']}},
  buf:{n:'Neutral solution',c:'#eef3f4',b:{band:'#4a8512',big:['NEUTRAL'],small:['buffer, pH 7.0']}},
  alk:{n:'Alkaline solution',c:'#eef3f4',b:{band:'#6d28d9',big:['ALKALINE'],small:['sodium hydroxide','0.1 M']}},
- bene:{n:"Benedict's reagent",c:'#2583d8',b:{band:'#1f6fb0',big:["BENEDICT'S",'REAGENT'],small:['copper(II) sulfate']}}};
+ bene:{n:"Benedict's reagent",c:'#2583d8',b:{band:'#1f6fb0',big:["BENEDICT'S",'REAGENT'],small:['copper(II) sulfate']}},
+ /* TLC practical */
+ etdcm:{n:'Ethanol/dichloromethane',c:'#eef3f4',b:{w:'DANGER',big:['ETHANOL /','DICHLOROMETHANE'],small:['1:1 mixture','flammable, harmful']}},
+ dev:{n:'Developing solvent',c:'#eef3f4',b:{w:'DANGER',big:['ETHYL ACETATE /','ACETIC ACID'],small:['developing solvent','flammable, irritant']}}};
 /* All result colors are in this one table, so they are easy to check and change. They are the colors of the 3D video. */
 const COLOR={clear:'#eef3f4',dichromate:'#ff9b00',chromiumIII:'#2c8459',brady:'#ffc530',bradyPpt:'#e77c21',silverOxide:'#654830',silverBlack:'#2a2829',mirror:'#f4f4f2',silverBromide:'#f1e7c5',bromine:'#ed9519',starch:'#dfe5e4',
  benedict:[[0,'#2583d8'],[.14,'#2f9aa8'],[.3,'#5aa04a'],[.52,'#d8b52c'],[.76,'#dd7a24'],[1,'#b23a22']]}; // Benedict's reagent, from no sugar to much sugar

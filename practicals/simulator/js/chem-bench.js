@@ -10,12 +10,12 @@ const Bench=L=>{
  L.all=()=>[...Object.values(L.wells),...Object.values(L.tubes)];
  /* things to put on the bench */
  L.addGoggles=(x=-10,z=8)=>{const g=P.goggles();g.position.set(x,0,z);L.gog=E.thing(L,g,'goggles','Goggles',{act:true})};
- L.addReagent=(k,x,z=-4.2)=>{const r=REAGENT[k];const b=P.bottle(r.b,r.c,{amber:r.amber,open:1});b.position.set(x,0,z);L.root.add(b);L.reag[k]=E.tool(L,P.cap(r.c,5.4,true),{pick:k,name:r.n,at:[x,.4,z],rot:[0,0,-.2],lift:8,hit:[1.65,7.6]})};
- L.addVial=(id,x,o)=>{const z=o.z??-4.2,b=P.vial(o.label,undefined,o.band);b.position.set(x,0,z);L.root.add(b);const v=L.vials[id]={id,x,z,b,...o};E.zone(L,'v:'+id,new THREE.CylinderGeometry(1.8,1.8,3.8),[x,1.9,z],{center:V(x,.9,z),for:['drop']});return v};
+ L.addReagent=(k,x,z=-4.2)=>{const r=REAGENT[k];const b=(L.bottles=L.bottles||{})[k]=P.bottle(r.b,r.c,{amber:r.amber,open:1});b.position.set(x,0,z);L.root.add(b);L.reag[k]=E.tool(L,P.cap(r.c,5.4,true),{pick:k,name:r.n,at:[x,.4,z],rot:[0,0,-.2],lift:8,hit:[1.65,7.6]})};
+ L.addVial=(id,x,o)=>{const z=o.z??-4.2,b=P.vial(o.label,o.w);b.position.set(x,0,z);L.root.add(b);const v=L.vials[id]={id,x,z,b,...o};E.zone(L,'v:'+id,new THREE.CylinderGeometry(1.8,1.8,3.8),[x,1.9,z],{center:V(x,.9,z),for:['drop']});return v};
  /* two beakers: clean droppers at (x,z), and an empty one for used droppers at (ux,uz) */
- L.addDroppers=(x,z=2,ux=x+1,uz=z+5)=>{const c=P.cup();c.position.set(x,0,z);L.root.add(c);L.cupAt=V(x,7.6,z);L.d={c:{},v:0,used:null};L.dt=E.tool(L,P.dropper(),{pick:'drop',name:'Dropper',at:[x,.6,z],lift:8,rot:[0,0,-.2],hit:[1.9,10]});
+ L.addDroppers=(x,z=2,ux=x+1,uz=z+5,o={})=>{const nm=L.dname=o.name||'Dropper',c=P.cup(o.clean,5,o.rest);L.rest=o.rest||P.rest;c.position.set(x,0,z);L.root.add(c);L.cupAt=V(x,7.6,z);L.d={c:{},v:0,used:null};L.dt=E.tool(L,o.make?o.make():P.dropper(),{pick:'drop',name:nm,at:[x,.6,z],lift:8,rot:[0,0,-.2],hit:[1.9,10]});
   E.zone(L,'fresh',new THREE.CylinderGeometry(2.1,2.1,8),[x,4,z],{center:V(x,3,z),for:['drop']});
-  const u=L.usedB=P.cup('USED\nDROPPERS',0);u.position.set(ux,0,uz);L.root.add(u);L.usedAt=V(ux,6.5,uz);L.usedN=0;E.zone(L,'used',new THREE.CylinderGeometry(2.1,2.1,6.5),[ux,3.2,uz],{center:V(ux,2.2,uz),for:['drop']});
+  const u=L.usedB=P.cup(o.used||'USED\nDROPPERS',0);u.position.set(ux,0,uz);L.root.add(u);L.usedAt=V(ux,6.5,uz);L.usedN=0;E.zone(L,'used',new THREE.CylinderGeometry(2.1,2.1,6.5),[ux,3.2,uz],{center:V(ux,2.2,uz),for:['drop']});
   L.onDrop=o=>{if(o===L.dt&&L.d.used)L.toUsed()}};
  L.addWaste=(x,z=0,sx=null,sz=0)=>{const w=P.waste();w.position.set(x,0,z);L.root.add(w);L.wasteAt=V(x,10,z);L.wz=E.zone(L,'waste',new THREE.CylinderGeometry(3,3,12),[x,6,z],{center:V(x,9.8,z),for:[]});E.thing(L,w,'wasteb','Waste bottle',{act:true});
   if(sx!=null){const s=P.sink();s.position.set(sx,0,sz);L.root.add(s);L.sz=E.zone(L,'sink',new THREE.BoxGeometry(7,5,6),[sx,2.5,sz],{center:V(sx,6,sz),for:[]})}};
@@ -61,10 +61,10 @@ const Bench=L=>{
  const srcOf=id=>id==='drop'?{id,key:'sample',name:'Sample',c:L.d.c,col:COLOR.clear,use:v=>{L.d.v-=v;load()},empty:()=>L.d.v<=.001?'The dropper is empty. Dip it in a sample beaker first.':null}:{id,key:id,name:REAGENT[id].n,c:{[id]:1},col:REAGENT[id].c};
  L.fresh=()=>{L.d={c:{},v:0,used:null};load()};
  /* a dropper that touched a sample never goes back to the clean ones */
- L.toUsed=()=>{if(L.usedN<12){const d=P.rest(L.usedN%6,L.usedN>5?.25:0);d.rotation.y=L.usedN;L.usedB.add(d)}L.usedN++;L.fresh();UI.hud('drop',null);Snd.click()};
+ L.toUsed=()=>{if(L.usedN<12){const d=L.rest(L.usedN%6,L.usedN>5?.25:0);d.rotation.y=L.usedN;L.usedB.add(d)}L.usedN++;L.fresh();UI.hud('drop',null);Snd.click()};
  const dip=v=>{const d=L.d;if(d.at===v.id&&d.v>2.4)return;const old=d.used;
-  if(old&&old!==v.id){L.dropsBad++;const was=L.vials[old];d.c={[v.kind]:.85,[was.kind]:.15};if(was.kind===v.kind)d.c={[v.kind]:1};UI.toast(`This dropper still has ${was.say} in it. Now your sample is mixed. Take a clean dropper for each sample.`,'bad')}else d.c={[v.kind]:1};
-  Object.assign(d,{v:2.6,used:v.id,at:v.id});$('#drop').textContent='Put in the used droppers beaker';load();Snd.drop();UI.hud('drop',`Dropper: <b>${v.say}</b>`);L.onDip?.(v)};
+  if(old&&old!==v.id){L.dropsBad++;const was=L.vials[old];d.c={[v.kind]:.85,[was.kind]:.15};if(was.kind===v.kind)d.c={[v.kind]:1};UI.toast(`This ${L.dname.toLowerCase()} still has ${was.say} in it. Now your sample is mixed. Take a clean one for each sample.`,'bad')}else d.c={[v.kind]:1};
+  Object.assign(d,{v:2.6,used:v.id,at:v.id});$('#drop').textContent=`Put in the used ${L.dname.toLowerCase()}s beaker`;load();Snd.drop();UI.hud('drop',`${L.dname}: <b>${v.say}</b>`);L.onDip?.(v)};
  /* shake: move a held tube quickly from side to side */
  let sh={x:0,dir:0,t:0};
  const shake=(tb,pt,dt)=>{const vx=(pt.x-sh.x)/Math.max(dt,.001);sh.x=pt.x;sh.t+=dt;if(Math.abs(vx)>9){const d=Math.sign(vx);if(d!==sh.dir&&sh.dir&&sh.t<.9){L.doShake(tb,1)}if(d!==sh.dir)sh.t=0;sh.dir=d}if(sh.t>1.2)sh.dir=0};
@@ -76,8 +76,8 @@ const Bench=L=>{
  L.use=(id,z,pt,press,dt)=>{const ves=vessel(z);
   for(const k in L.tubes)L.tubes[k].tip=false;
   if(L.wetTools.includes(id)&&!L.tubes[id]&&id!=='tile'){if(z?.startsWith('v:')){if(press&&!was)dip(L.vials[z.slice(2)])}
-   else if(z==='fresh'){if(press&&!was&&L.d.used)UI.toast('These are the clean droppers. First, put your used dropper in the beaker for used droppers.','')}
-   else if(z==='used'){if(press&&!was){if(L.d.used)E.putBack();else UI.toast('This dropper is still clean. You can use it.','')}}
+   else if(z==='fresh'){if(press&&!was&&L.d.used)UI.toast(`These are clean. First, put your used ${L.dname.toLowerCase()} in the beaker for used ones.`,'')}
+   else if(z==='used'){if(press&&!was){if(L.d.used)E.putBack();else UI.toast(`This ${L.dname.toLowerCase()} is still clean. You can use it.`,'')}}
    else if(ves)L.dispense(ves,srcOf(id),press,dt);else{hold=0;pend=0;pv=null}}
   else if(id==='tile'||L.tubes[id]){const src=L.tubes[id];
    if(z==='waste'||z==='sink'){if(src)src.tip=true;if(press&&!was)L.discard(id,z)}
@@ -97,13 +97,13 @@ const Bench=L=>{
  L.snap=()=>{const p={};for(const k in L)if(!skip.includes(k)&&(prim(L[k])||flat(L[k])||refs.includes(k)))p[k]=refs.includes(k)?L[k]:cp(L[k]);
   return{p,book:JSON.stringify(BOOKS.map(b=>b.s||null)),picks:[...L.picks],gog:L.gog?.visible,rack:L.rackG?.visible,used:L.usedB?.children.length,vials:Object.values(L.vials).map(v=>v.b.visible),baths:L.baths?.map(b=>[b.hot,b.cold]),
    ves:L.all().map(v=>({v,m:{...v.m,a:{...v.m.a}},got:v.got&&{...v.got},out:v.out,where:v.where,bung:v.bung,was:v.wasBung,at:v.g&&(E.held===v.g?v.g.userData.hp:v.g.position).clone(),vis:v.g?.visible})),
-   bungs:L.bungs&&Object.values(L.bungs).map(b=>[b,b.parent,b.position.clone(),b.visible])}};
+   x:L.saveX?.(),bungs:L.bungs&&Object.values(L.bungs).map(b=>[b,b.parent,b.position.clone(),b.visible])}};
  L.unsnap=s=>{L.epoch++;for(const k in L)if(!skip.includes(k)&&!(k in s.p)&&(prim(L[k])||flat(L[k])||refs.includes(k)))delete L[k];for(const k in s.p)L[k]=refs.includes(k)?s.p[k]:cp(s.p[k]);
   JSON.parse(s.book).forEach((v,i)=>{if(v){BOOKS[i].s=v;BOOKS[i].save()}});L.picks=[...s.picks];if(L.gog)L.gog.visible=s.gog;if(L.rackG)L.rackG.visible=s.rack;Object.values(L.vials).forEach((v,i)=>v.b.visible=s.vials[i]);L.baths?.forEach((b,i)=>{[b.hot,b.cold]=s.baths[i]});
   if(L.usedB)while(L.usedB.children.length>s.used)L.usedB.remove(L.usedB.children[L.usedB.children.length-1]);
   for(const q of s.ves){const v=q.v;for(const k in v.m)if(!(k in q.m))delete v.m[k];Object.assign(v.m,q.m,{a:{...q.m.a}});Object.assign(v,{got:q.got&&{...q.got},out:q.out,where:q.where,wasBung:q.was,rock:0,rocking:0,back:0,tip:false});if(v.g){v.bung=q.bung;v.g.visible=q.vis;v.g.position.copy(q.at);v.g.userData.hp=q.at.clone()}}
   s.bungs?.forEach(([b,p,at,vis])=>{p.add(b);b.position.copy(at);b.visible=vis});
-  for(const d of L.drops)L.root.remove(d.m);L.drops.length=0;hold=pend=0;pv=null;was=false;if(L.d)L.fresh()};
+  for(const d of L.drops)L.root.remove(d.m);L.drops.length=0;hold=pend=0;pv=null;was=false;if(L.d)L.fresh();L.loadX?.(s.x)};
  /* helpers for guided steps */
  L.A=(o,t,dy=7)=>()=>({p:(o.isObject3D?o.getWorldPosition(V(0,0,0)):o.clone()).add(V(0,dy,0)),t});
  L.over=(id,t)=>()=>({p:vessel(id).zone.center().add(V(0,1.2,0)),t:t||vessel(id).name});
@@ -115,7 +115,7 @@ const Bench=L=>{
  L.stepWaste=(ids,o={})=>({t:'Discard all waste',how:'Pick up the '+(ids[0]==='tile'?'tile':ids.length>1?'tubes one by one':'tube')+'. Move over the waste bottle and press.'+(o.how||''),ui:()=>{if(L.tile&&!L.picks.includes(L.tile))L.picks.push(L.tile)},why:o.why||'Your lab manual says: do not simply pour waste chemicals down the sink. Discard all waste in the waste bottle provided.',view:o.view,at:()=>{const f=ids[0]==='tile'?(L.emptyAll()?null:'tile'):ids.find(i=>L.tubes[i].m.vol()>.001);if(!f)return null;return E.held&&(E.held===L.tile||L.tubes[E.held.userData.pick])?{p:L.wasteAt.clone().add(V(0,1.5,0)),t:'Waste bottle'}:f==='tile'?L.A(L.tile,'Pick up',2.4)():L.A(L.tubes[f].g,'Pick up',10)()},done:()=>ids[0]==='tile'?L.emptyAll():ids.every(i=>L.tubes[i].m.vol()<.001)});
  const o_=(a,b)=>a===b?a:a+'–'+b,range=(vals,lo,hi)=>vals.every(v=>v>=lo-1e-6&&v<=hi+1e-6);
  L.rows={amount:(t,k,ids,lo,hi,unit,says)=>{const g=ids.map(i=>k==='sample'?vessel(i).got?.sample??0:vessel(i).got?.[k]??0),f=v=>unit==='drops'?Math.round(v/DROP):v.toFixed(1);const a=unit==='drops'?[lo*DROP,hi*DROP]:[lo,hi];return[range(g,...a),t,`You used ${g.map(f).join(', ')} ${unit==='drops'&&g.every(v=>Math.round(v/DROP)===1)?'drop':unit}. The manual says ${says||`${o_(lo,hi)} ${lo===1&&hi===1?'drop':unit}`}.`]},
-  clean:()=>[!L.dropsBad,'Clean dropper for each sample',L.dropsBad?`${L.dropsBad} time(s) you put a used dropper in another sample.`:''],
+  clean:()=>[!L.dropsBad,`Clean ${(L.dname||'Dropper').toLowerCase()} for each sample`,L.dropsBad?`${L.dropsBad} time(s) you put a used ${(L.dname||'Dropper').toLowerCase()} in another sample.`:''],
   goggles:()=>[!L.noGog,'Goggles on before chemicals'],
   waste:()=>[!L.flags.sink,'All waste in the waste bottle',L.flags.sink?'Some went into the sink.':'']};
  // remember how much was really added, even after the waste step
