@@ -67,7 +67,7 @@ const Bench=L=>{
  let sh={x:0,dir:0,t:0};
  const shake=(tb,pt,dt)=>{const vx=(pt.x-sh.x)/Math.max(dt,.001);sh.x=pt.x;sh.t+=dt;if(Math.abs(vx)>9){const d=Math.sign(vx);if(d!==sh.dir&&sh.dir&&sh.t<.9){L.doShake(tb,1)}if(d!==sh.dir)sh.t=0;sh.dir=d}if(sh.t>1.2)sh.dir=0};
  L.doShake=(tb,q)=>{if(!tb.m.vol())return;tb.m.shake(q);Snd.tone(300+rnd(120),.05,.02);UI.hud('shake',`Shakes <b>${Math.min(99,Math.round(tb.m.shook))}</b>`);L.onShake?.(tb)};
- L.rockTube=(tb,n=4)=>{if(tb.rocking||!tb.m.vol())return;tb.rocking=1;let i=0;const t=setInterval(()=>{tb.rock=(i%2?1:-1)*.13;L.doShake(tb,1);if(++i>=n){clearInterval(t);tb.rock=0;tb.rocking=0;UI.check()}},calm?60:150)};
+ L.rockTube=(tb,n=4)=>{if(tb.rocking)return;if(!tb.m.vol()){UI.toast('This tube is still empty.','');return}tb.rocking=1;let i=0;const ep=L.epoch;const t=setInterval(()=>{if(ep!==L.epoch){clearInterval(t);tb.rock=0;tb.rocking=0;return}tb.rock=(i%2?1:-1)*(E.held===tb.g?.13:.085);L.doShake(tb,1);if(++i>=n){clearInterval(t);tb.rock=0;tb.rocking=0;UI.check()}},calm?60:150)};
  // the press that picks up a tool must not also use it
  L.onTake=o=>{was=true;L.onTakeX?.(o)};
  /* what happens each moment while a tool is in the hand */
@@ -89,6 +89,19 @@ const Bench=L=>{
  L.pick=(id,o)=>{if(id==='goggles'){if(!L.flags.gog){L.flags.gog=1;o.visible=false;Snd.good();UI.toast('Goggles on. Your eyes are safe.','good');UI.check()}return}L.pickX?.(id,o)};
  L.tick=dt=>{for(let i=L.drops.length;i--;){const d=L.drops[i];d.v+=dt*60;d.m.position.y-=d.v*dt;if(d.m.position.y<d.to){L.root.remove(d.m);d.m.geometry.dispose();d.m.material.dispose();L.drops.splice(i,1)}}
   if(L.st&&(L.stT-=dt)<0)L.st.visible=false;L.burner?.userData.tick();L.pre?.(dt);for(const v of L.all())v.step(dt,L.minutes?.(v,dt)||0)};
+ /* remember the bench at the start of a step, and put it back. Used by "Restart this step" and "Go back a step" */
+ L.epoch=0;const prim=v=>v===null||['number','string','boolean','undefined'].includes(typeof v),flat=v=>!!v&&typeof v==='object'&&(Array.isArray(v)||Object.getPrototypeOf(v)===Object.prototype)&&Object.values(v).every(prim),skip=['epoch','S','drops','tubes','wells','reag','vials','wetTools','zones','picks','steps','snaps','start','d'],refs=['last','lastV'];
+ const cp=v=>Array.isArray(v)?[...v]:flat(v)?{...v}:v;
+ L.snap=()=>{const p={};for(const k in L)if(!skip.includes(k)&&(prim(L[k])||flat(L[k])||refs.includes(k)))p[k]=refs.includes(k)?L[k]:cp(L[k]);
+  return{p,book:JSON.stringify(P2.s),picks:[...L.picks],gog:L.gog?.visible,rack:L.rackG?.visible,used:L.usedB?.children.length,vials:Object.values(L.vials).map(v=>v.b.visible),baths:L.baths?.map(b=>[b.hot,b.cold]),
+   ves:L.all().map(v=>({v,m:{...v.m,a:{...v.m.a}},got:v.got&&{...v.got},out:v.out,where:v.where,bung:v.bung,was:v.wasBung,at:v.g&&(E.held===v.g?v.g.userData.hp:v.g.position).clone(),vis:v.g?.visible})),
+   bungs:L.bungs&&Object.values(L.bungs).map(b=>[b,b.parent,b.position.clone(),b.visible])}};
+ L.unsnap=s=>{L.epoch++;for(const k in L)if(!skip.includes(k)&&!(k in s.p)&&(prim(L[k])||flat(L[k])||refs.includes(k)))delete L[k];for(const k in s.p)L[k]=refs.includes(k)?s.p[k]:cp(s.p[k]);
+  P2.s=JSON.parse(s.book);P2.save();L.picks=[...s.picks];if(L.gog)L.gog.visible=s.gog;if(L.rackG)L.rackG.visible=s.rack;Object.values(L.vials).forEach((v,i)=>v.b.visible=s.vials[i]);L.baths?.forEach((b,i)=>{[b.hot,b.cold]=s.baths[i]});
+  if(L.usedB)while(L.usedB.children.length>s.used)L.usedB.remove(L.usedB.children[L.usedB.children.length-1]);
+  for(const q of s.ves){const v=q.v;for(const k in v.m)if(!(k in q.m))delete v.m[k];Object.assign(v.m,q.m,{a:{...q.m.a}});Object.assign(v,{got:q.got&&{...q.got},out:q.out,where:q.where,wasBung:q.was,rock:0,rocking:0,back:0,tip:false});if(v.g){v.bung=q.bung;v.g.visible=q.vis;v.g.position.copy(q.at);v.g.userData.hp=q.at.clone()}}
+  s.bungs?.forEach(([b,p,at,vis])=>{p.add(b);b.position.copy(at);b.visible=vis});
+  for(const d of L.drops)L.root.remove(d.m);L.drops.length=0;hold=pend=0;pv=null;was=false;if(L.d)L.fresh()};
  /* helpers for guided steps */
  L.A=(o,t,dy=7)=>()=>({p:(o.isObject3D?o.getWorldPosition(V(0,0,0)):o.clone()).add(V(0,dy,0)),t});
  L.over=(id,t)=>()=>({p:vessel(id).zone.center().add(V(0,1.2,0)),t:t||vessel(id).name});

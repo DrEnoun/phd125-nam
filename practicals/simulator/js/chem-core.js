@@ -81,6 +81,6 @@ class Tube{
   const mi=Math.max(this.m.mirror,this.m.black*.9),mv=mi>.03&&h>0;this.mir.visible=mv;if(mv){const b=this.m.black>.1;u_(this.mm,b?COLOR.silverBlack:COLOR.mirror,b?.8:.09,b?.1:1);this.mu.mi.value=mi;const t=h+.35;this.mu.mt.value=t;if(Math.abs(this.mh-h)>.05){this.mh=h;this.mir.geometry.dispose();this.mir.geometry=new THREE.LatheGeometry([...arc_(.8,0,.735),[.735,Math.max(1,t)]].map(V2),48)}}
   const n=Math.round(130*this.m.fizz);this.bub.count=n;if(n){const o=new THREE.Object3D();for(let i=0;i<n;i++){const b=this.bs[i];b.y+=dt*(.35+b.s*.5);if(b.y>1){b.y=0;b.a=rnd(6.3)}const foam=i%3===0,q=foam?Math.sin(b.y*3.14):1;o.position.set(Math.cos(b.a+Math.sin(E.time*4+i)*.08)*b.r,foam?h+.04+(i%7)*.045:.25+b.y*Math.max(.1,h-.2),Math.sin(b.a)*b.r);o.scale.setScalar(b.s*(foam?1.5*q:.5+b.y*.7));o.updateMatrix();this.bub.setMatrixAt(i,o.matrix)}this.bub.instanceMatrix.needsUpdate=true}
   // tip the tube when it is held over something to pour into
-  const u=this.g.userData,want=E.held===this.g&&this.tip?1:0;this.pourA=lerp(this.pourA,want,.18);this.inner.position.y=-TH*this.pourA;u.rot=[0,0,this.rock||(-1.95*this.pourA)]}
+  const u=this.g.userData,want=E.held===this.g&&this.tip?1:0;this.pourA=lerp(this.pourA,want,.18);this.inner.position.y=-TH*this.pourA;this.inner.rotation.z=E.held===this.g?0:lerp(this.inner.rotation.z,this.rock||0,.3);u.rot=[0,0,this.rock||(-1.95*this.pourA)]}
 }
 const u_=(m,c,r,k)=>{m.color.set(c);m.roughness=r;m.metalness=k};
