@@ -15,7 +15,7 @@ const Bench=L=>{
  /* two beakers: clean droppers at (x,z), and an empty one for used droppers at (ux,uz) */
  L.addDroppers=(x,z=2,ux=x+1,uz=z+5,o={})=>{const nm=L.dname=o.name||'Dropper',c=P.cup(o.clean,5,o.rest);L.rest=o.rest||P.rest;c.position.set(x,0,z);L.root.add(c);L.cupAt=V(x,7.6,z);L.d={c:{},v:0,used:null};L.dt=E.tool(L,o.make?o.make():P.dropper(),{pick:'drop',name:nm,at:[x,.6,z],lift:8,rot:[0,0,-.2],hit:[1.9,10]});
   E.zone(L,'fresh',new THREE.CylinderGeometry(2.1,2.1,8),[x,4,z],{center:V(x,3,z),for:['drop']});
-  const u=L.usedB=P.cup(o.used||'USED\nDROPPERS',0);u.position.set(ux,0,uz);L.root.add(u);L.usedAt=V(ux,6.5,uz);L.usedN=0;E.zone(L,'used',new THREE.CylinderGeometry(2.1,2.1,6.5),[ux,3.2,uz],{center:V(ux,2.2,uz),for:['drop']});
+  const u=L.usedB=P.cup(o.used||'USED\nDROPPERS',0);u.position.set(ux,0,uz);L.root.add(u);L.usedAt=V(ux,5.6,uz);L.usedN=0;E.zone(L,'used',new THREE.CylinderGeometry(2.1,2.1,6.5),[ux,3.2,uz],{center:V(ux,2.2,uz),for:['drop']});
   L.onDrop=o=>{if(o===L.dt&&L.d.used)L.toUsed()}};
  L.addWaste=(x,z=0,sx=null,sz=0)=>{const w=P.waste();w.position.set(x,0,z);L.root.add(w);L.wasteAt=V(x,10,z);L.wz=E.zone(L,'waste',new THREE.CylinderGeometry(3,3,12),[x,6,z],{center:V(x,9.8,z),for:[]});E.thing(L,w,'wasteb','Waste bottle',{act:true});
   if(sx!=null){const s=P.sink();s.position.set(sx,0,sz);L.root.add(s);L.sz=E.zone(L,'sink',new THREE.BoxGeometry(7,5,6),[sx,2.5,sz],{center:V(sx,6,sz),for:[]})}};
@@ -106,7 +106,7 @@ const Bench=L=>{
   for(const d of L.drops)L.root.remove(d.m);L.drops.length=0;hold=pend=0;pv=null;was=false;if(L.d)L.fresh();L.loadX?.(s.x)};
  /* helpers for guided steps */
  L.A=(o,t,dy=7)=>()=>({p:(o.isObject3D?o.getWorldPosition(V(0,0,0)):o.clone()).add(V(0,dy,0)),t});
- L.over=(id,t)=>()=>({p:vessel(id).zone.center().add(V(0,1.2,0)),t:t||vessel(id).name});
+ L.over=(id,t)=>()=>{const m=vessel(id).zone.mesh,g=m.geometry;g.boundingBox||g.computeBoundingBox();return{p:m.localToWorld(V(0,g.boundingBox.max.y-.15,0)),t:t||vessel(id).name}};
  L.hand=k=>E.held&&E.held.userData.pick===k;
  L.stepGoggles=()=>({t:'Put on your goggles',how:'Tap the goggles on the bench.',why:'Goggles are like a seat belt. You wear them before you need them.',at:L.A(L.gog,'Tap',3),done:()=>L.flags.gog});
  /* add n drops (or a volume) of one reagent to a list of wells or tubes */
