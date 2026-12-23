@@ -28,6 +28,9 @@ extra_css = """
 .lab.practical .k{color:#7FD4FF}
 .lab.practical p{color:#DCEBF7}
 .lab.practical .btn{background:#7FD4FF;color:#0A1A2C}
+.lab.practical .pic{flex:none;width:186px;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block}
+.lab.practical .txt{flex:1 1 300px}
+@media (max-width:640px){.lab.practical .pic{width:100%}}
 .draft{background:#EAF2F8;border:1px solid #9CC1DD;color:#1B3A55;border-radius:12px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
 """
 tail = t[t.index('// ---- Progress'):]
@@ -68,7 +71,8 @@ body = r"""</style>
 </section>
 
 <section class="card lab practical" aria-labelledby="practicalTitle">
- <div>
+ <img class="pic" src="img/practicals/cover.webp" width="960" height="640" loading="lazy" alt="A flask, test tubes, a dropper bottle and a TLC plate on a lab bench">
+ <div class="txt">
   <p class="k">New · 3D simulator</p>
   <h2 id="practicalTitle">Practical Lab</h2>
   <p>Try Practical 2 in the Organic Chemistry Practical Simulator! Pick up the droppers, run the six tests and find out what samples A to F are.</p>
