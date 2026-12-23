@@ -19,7 +19,7 @@ const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const parts=location.pathname.replace(/\/index\.html$/,'/').split('/').filter(Boolean);
 // page code e.g. "em/tutorial"; hub root = "hub"
-let page='hub';{const i=parts.findIndex(p=>/^(ch[1-8]|x[1-3]|game|leaderboard)$/.test(p));if(i>=0)page=parts.slice(i).join('/')||parts[i]}
+let page='hub';{const i=parts.findIndex(p=>/^(ch[1-8]|x[1-3]|game|leaderboard|practicals)$/.test(p));if(i>=0)page=parts.slice(i).join('/')||parts[i]}
 const isHub=page==='hub';
 const PUB=document.documentElement.hasAttribute('data-public');
 const HOME=BASE.replace(/js\/$/,'');

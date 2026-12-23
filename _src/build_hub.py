@@ -22,6 +22,12 @@ extra_css = """
 .lab.quest .k{color:#FFB547}
 .lab.quest p{color:#D9CBE6}
 .lab.quest .btn{background:#FFB547;color:#1C1238}
+.lab.portal{background:linear-gradient(120deg,#0A1A2C 0%,#0D7F74 100%);margin:22px 0 4px}
+.lab.portal p{color:#E3F5F2}
+.lab.practical{background:linear-gradient(120deg,#0A1A2C 0%,#2F6F9F 100%);border-left-color:#7FD4FF;margin:12px 0 4px}
+.lab.practical .k{color:#7FD4FF}
+.lab.practical p{color:#DCEBF7}
+.lab.practical .btn{background:#7FD4FF;color:#0A1A2C}
 .draft{background:#EAF2F8;border:1px solid #9CC1DD;color:#1B3A55;border-radius:12px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
 """
 tail = t[t.index('// ---- Progress'):]
@@ -51,6 +57,24 @@ body = r"""</style>
  <li><span class="n">4</span><b>Tutorial</b>exam-style practice</li>
  <li><span class="n">5</span><b>Game</b>quick-fire revision</li>
 </ol>
+
+<section class="card lab portal" aria-labelledby="portalTitle">
+ <div>
+  <p class="k">New · All games</p>
+  <h2 id="portalTitle">Dr. NAM Game Portal</h2>
+  <p>All my games in one place: adventures, arcade games, quizzes and a Pharmacy Shift game for every chapter. Pick one and have fun!</p>
+ </div>
+ <div style="display:grid;gap:6px;justify-items:end"><a class="btn" href="https://drenoun.github.io/phd115-nam/games/#phd125">Open the Game Portal →</a></div>
+</section>
+
+<section class="card lab practical" aria-labelledby="practicalTitle">
+ <div>
+  <p class="k">New · 3D Lab Bench</p>
+  <h2 id="practicalTitle">Practical Lab</h2>
+  <p>Try Practical 2 on the Dr. NAM 3D Lab Bench! Pick up the droppers, run the six tests and find out what samples A to F are.</p>
+ </div>
+ <div style="display:grid;gap:6px;justify-items:end"><a class="btn" href="practicals/">Open the Practical Lab →</a></div>
+</section>
 
 <div class="seg" role="group" aria-label="Browse">
  <button id="vTopic" aria-pressed="true">By chapter</button>
@@ -118,6 +142,6 @@ rest = prog[prog.index('function view('):]
 rest = rest.replace("try{localStorage.setItem('phd125:view',t?'topic':'act')}catch(e){}", "try{localStorage.setItem('phd125:view',t?'topic':'act')}catch(e){}")
 out = head + extra_css + body + helpers + rest
 # The Virtual Secret Lab saves its own scores under phd115:lab:<id>; that key is intentional.
-assert 'phd115' not in out.replace('phd115:lab:','') and 'PHD115' not in out, 'leftover PHD115 text'
+assert 'phd115' not in out.replace('phd115:lab:','').replace('phd115-nam/games/','') and 'PHD115' not in out, 'leftover PHD115 text'
 (ROOT / 'index.html').write_text(out)
 print('index.html', len(out))
