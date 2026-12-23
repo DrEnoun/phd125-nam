@@ -69,9 +69,9 @@ body = r"""</style>
 
 <section class="card lab practical" aria-labelledby="practicalTitle">
  <div>
-  <p class="k">New · 3D Lab Bench</p>
+  <p class="k">New · 3D simulator</p>
   <h2 id="practicalTitle">Practical Lab</h2>
-  <p>Try Practical 2 on the Dr. NAM 3D Lab Bench! Pick up the droppers, run the six tests and find out what samples A to F are.</p>
+  <p>Try Practical 2 in the Organic Chemistry Practical Simulator! Pick up the droppers, run the six tests and find out what samples A to F are.</p>
  </div>
  <div style="display:grid;gap:6px;justify-items:end"><a class="btn" href="practicals/">Open the Practical Lab →</a></div>
 </section>
