@@ -10,7 +10,7 @@ const T2={ // o: what the student can record. o[pos] is the positive result in t
 for(const t in T2)if(!SETUP.tests.includes(t))delete T2[t];
 const P2={
  load(){const s=store.get('p2',null);if(s?.key&&[...LET.map(l=>s.key[l])].sort().join()===[...SETUP.samples].sort().join()&&Object.keys(s.key).length===LET.length)P2.s=s;else P2.reset();return P2.s},
- reset(){const k=SETUP.mix?shuffle([...SETUP.samples]):SETUP.samples;P2.s={key:Object.fromEntries(LET.map((l,i)=>[l,k[i]])),rec:{},out:{},name:{},order:[],bad:{drop:0,sink:0,gog:0},why:''};store.set('best',{});P2.save()},
+ reset(){const k=SETUP.mix?shuffle([...SETUP.samples]):SETUP.samples;P2.s={key:Object.fromEntries(LET.map((l,i)=>[l,k[i]])),rec:{},out:{},name:{},order:[],bad:{drop:0,sink:0,gog:0},why:''};forget([...SETUP.tests,'results']);P2.save()},
  save(){store.set('p2',P2.s)},
  /* the test to do before test k when the order is locked. A finished test stays open, so students can repeat it */
  wait(k){const d=P2.s.order,T=SETUP.tests,i=T.indexOf(k);return!SETUP.lock||i<0||d.includes(k)?null:T.slice(0,i).find(t=>!d.includes(t))||null},
@@ -20,6 +20,7 @@ const P2={
  mark(l,t){const r=P2.s.rec[l]?.[t];return r?(r.o===0?'+':t==='aldehyde'&&r.o!==2?'?':'–'):''},
  table(){return`<table class="res"><thead><tr><th></th>${Object.values(T2).map(t=>`<th>${t.h}</th>`).join('')}</tr></thead>${LET.map(l=>`<tr><td><b>${l}</b></td>${Object.keys(T2).map(t=>`<td>${P2.mark(l,t)}</td>`).join('')}</tr>`).join('')}</table>`}
 };
+BOOKS.push(P2);
 const BACK='<p class="note">Changed your mind later? Open <b>Results and answer</b> to bring a sample back.</p>';
 /* bench parts that every Practical 2 test shares */
 const P2Bench=(L,test)=>{L.test=test;L.S=P2.left(test);const undo=()=>{for(const l in P2.s.out)if(P2.s.out[l]===test)delete P2.s.out[l]};
