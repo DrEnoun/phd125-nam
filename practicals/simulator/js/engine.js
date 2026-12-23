@@ -25,6 +25,11 @@ E.init=()=>{
   cv.addEventListener('pointerdown',E.down);cv.addEventListener('pointermove',E.move);
   cv.addEventListener('pointerup',E.up);cv.addEventListener('pointercancel',E.up);
   cv.addEventListener('contextmenu',e=>e.preventDefault());
+  /* a long press on an iPhone must not start text selection, and a touch that ends outside the picture must not stay counted */
+  for(const t of['touchstart','touchmove','touchend'])cv.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+  const gone=e=>{if(pts.has(e.pointerId))E.up(e)};addEventListener('pointerup',gone);addEventListener('pointercancel',gone);cv.addEventListener('lostpointercapture',gone);
+  const clear=()=>{pts.clear();E.press=E.tap=E.late=false;dragObj=null;E.surf=false};addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
+  cv.addEventListener('webglcontextlost',()=>{E.lost=setTimeout(()=>UI.toast('The picture stopped. Please reload the page. Your saved results stay.','bad'),2500)});cv.addEventListener('webglcontextrestored',()=>clearTimeout(E.lost));
   cv.addEventListener('pointerleave',()=>{$('#tip').hidden=true});
   cv.addEventListener('wheel',e=>{e.preventDefault();E.zoom(Math.exp(e.deltaY*.001))},{passive:false});
   $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);
@@ -35,14 +40,16 @@ E.resize=()=>{const c=$('#gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
 /* lighter picture for slower phones: fewer pixels and a smaller shadow */
 E.setLow=(v,keep)=>{E.low=v;if(keep)store.set('light',v);const s=E.sun.shadow;s.mapSize.set(v?1024:2048,v?1024:2048);s.map?.dispose();s.map=null;E.resize()};
 E.view=v=>{ // v = {pos:[..],look:[..],w: width in cm that must stay visible}
-  if(!v)return;E.last=v;if(v.m&&$('#gl').clientWidth<700)v=v.m; // v.m: the view for a phone
+  if(!v)return;E.last=v;E.moved(false);if(v.m&&$('#gl').clientWidth<700)v=v.m; // v.m: the view for a phone
   const look=V(...v.look),d=V(...v.pos).sub(look).multiplyScalar(1.46);
   const W=v.w||14,need=W*(W>12&&!v.tight?1.28:1)/2/Math.tan(E.cam.fov*Math.PI/360)/E.cam.aspect;
   const L=Math.max(d.length(),need);E.v={pos:look.clone().add(d.setLength(L)),look};
   if(calm||E.snap){E.cur.pos.copy(E.v.pos);E.cur.look.copy(E.v.look)}
 };
-E.zoom=f=>{const d=E.v.pos.clone().sub(E.v.look),l=clamp(d.length()*f,9,130);E.v.pos=E.v.look.clone().add(d.setLength(l))};
-E.orbit=(dx,dy)=>{const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.05,1.5);s.theta=clamp(s.theta,-1.5,1.5);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s))};
+/* the Reset view button also shows on a phone while a tool is in the hand, once the view was moved */
+E.moved=v=>$('#stage').classList.toggle('moved',v);
+E.zoom=f=>{E.moved(true);const d=E.v.pos.clone().sub(E.v.look),l=clamp(d.length()*f,9,130);E.v.pos=E.v.look.clone().add(d.setLength(l))};
+E.orbit=(dx,dy)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.05,1.5);s.theta=clamp(s.theta,-1.5,1.5);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s))};
 /* come close to point p. p stays at the same place on the screen, so the next press still hits it */
 E.close=(p,d)=>{if(E.cl&&E.ck>.25&&E.time<E.cl.t+.3)E.cl.t=E.time+1.7;else E.cl={p,d,t:E.time+1.7}};
 E.cast=(meshes)=>{const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);return E.ray.intersectObjects(meshes,true)};
@@ -56,17 +63,18 @@ E.zoneAt=()=>{const L=E.lab,h=E.cast(L.zones.filter(z=>!z.off&&(!E.held||!z.for|
 const pts=new Map();let dragObj=null,gest=null;
 E.off={x:0,y:0};
 const setPtr=e=>{const b=$('#gl').getBoundingClientRect();E.ptr.x=e.clientX-b.left+E.off.x;E.ptr.y=e.clientY-b.top+E.off.y;E.ptr.on=true};
-E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;const ox=E.ptr.x,oy=E.ptr.y;E.off={x:0,y:0};setPtr(e);const grip=E.held&&e.pointerType!=='mouse'&&!pts.size&&E.onTool()&&[undefined,E.prev.z].includes(E.zoneAt()?.z);if(grip){E.off={x:ox-E.ptr.x,y:oy-E.ptr.y};E.ptr.x=ox;E.ptr.y=oy}try{$('#gl').setPointerCapture(e.pointerId)}catch{}
+E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;if(e.isPrimary)pts.clear();const ox=E.ptr.x,oy=E.ptr.y;E.off={x:0,y:0};setPtr(e);const grip=E.held&&e.pointerType!=='mouse'&&!pts.size&&E.onTool()&&(E.mouse=false,[undefined,E.prev.z].includes(E.near(E.zoneAt)?.z));if(grip){E.off={x:ox-E.ptr.x,y:oy-E.ptr.y};E.ptr.x=ox;E.ptr.y=oy}try{$('#gl').setPointerCapture(e.pointerId)}catch{}
   E.mouse=e.pointerType==='mouse';E.lock=null;E.swipeStart();Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){E.press=false;if(E.surf){E.lab.surf?.('up');E.surf=false}gest=mid();dragObj=null;return}
   if(e.button===2){dragObj='orbit';return}
+  if(!grip&&E.held?.userData.pick!=='drop'){const v=E.cast(E.lab.zones.filter(q=>q.id.startsWith('v:')).map(q=>q.mesh))[0];if(v&&!E.pickAt()&&!(E.held&&E.zoneAt()))UI.toast(E.held?`You are holding: ${E.held.userData.name}. Tap a clean dropper first.`:'Tap a clean dropper first.','')}
   let o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();if(!grip&&!z&&!(o?.userData.tool||o?.userData.first)){z=E.held&&E.near(E.zoneAt);if(z)o=null;else o=o||E.near(E.pickAt)}if(o&&E.lab.before?.(o))return;E.tap=true;
   if(E.held){if(o&&(!z||o.userData.first)&&(o.userData.tool||o.userData.act)){if(o.userData.tool)E.take(o);else E.lab.pick(o.userData.pick,o)}else E.press=true;return}
   if(o){if(o.userData.tool){E.take(o);E.press=true}else if(o.userData.drag){dragObj=o}else E.lab.pick?.(o.userData.pick,o);return}
   if(E.lab.surf){const s=E.zoneAt();if(s&&E.lab.surf('down',s.z,s.pt)!==false){E.surf=true;return}}
   dragObj='orbit'};
 const mid=()=>{const [a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}};
-E.move=e=>{if(!E.lab||!E.lab.picks)return;const p=pts.get(e.pointerId),dx=p?e.clientX-p.x:0,dy=p?e.clientY-p.y:0;if(p){p.x=e.clientX;p.y=e.clientY}setPtr(e);
+E.move=e=>{if(!E.lab||!E.lab.picks)return;const p=pts.get(e.pointerId),dx=p?e.clientX-p.x:0,dy=p?e.clientY-p.y:0;if(p){p.x=e.clientX;p.y=e.clientY}setPtr(e);if((E.off.x||E.off.y)&&Math.hypot(E.ptr.x-E.sx,E.ptr.y-E.sy)>12){E.off={x:0,y:0};setPtr(e)} // the finger slides: the tip comes to the finger
   if(pts.size===2){const m=mid();E.zoom(gest.d/m.d);E.orbit(m.x-gest.x,m.y-gest.y);gest=m;return}
   if(p&&dragObj==='orbit')E.orbit(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
@@ -120,6 +128,8 @@ const Snd={on:store.get('sound',true),wake(){if(this.c)return;try{this.c=new (wi
   tone(f,t=.08,g=.05,type='sine',to){if(!this.c||!this.on)return;const o=this.c.createOscillator(),a=this.c.createGain(),n=this.c.currentTime;o.type=type;o.frequency.value=f;if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);a.gain.setValueAtTime(g,n);a.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(a).connect(this.c.destination);o.start();o.stop(n+t)},
   click(){this.tone(700,.05,.04,'square')},drop(){this.tone(900,.12,.06,'sine',300)},good(){this.tone(620,.12,.05);setTimeout(()=>this.tone(930,.18,.05),90)},bad(){this.tone(200,.25,.06,'sawtooth',120)},
   hiss(t=.3,g=.04){if(!this.c||!this.on)return;const b=this.c.createBuffer(1,this.c.sampleRate*t,this.c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=this.c.createBufferSource(),a=this.c.createGain();a.gain.value=g;s.buffer=b;s.connect(a).connect(this.c.destination);s.start()}};
+
+for(const k of['tone','hiss']){const f=Snd[k];Snd[k]=function(...a){try{return f.apply(this,a)}catch{}}} // a sound problem must never stop the lab
 
 /* guide panel */
 const UI={step:null,
