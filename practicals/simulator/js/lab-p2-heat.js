@@ -47,7 +47,7 @@ Labs.aldehyde=()=>{const bench={pos:[0,16,29],look:[0,4.2,0],w:29},L=P2Bench(Ben
 Labs.halo=()=>{const L=P2Bench(Bench({id:'halo',title:'Test for haloalkanes',}),'halo'),n=L.S.length,SI=L.S.map(l=>'s'+l),NI=L.S.map(l=>'n'+l),
  // two racks side by side: samples on the left, silver nitrate on the right. The water baths stand in front of the right rack
  C=n*1.4+1.4,R=2*C,ZR=-3,ZB=8.4,XB=[C-3.7,C+3.7],XA=R+2.4,
- up=(x,q,z=.5,y=3,w=Math.max(q,21.5))=>({pos:[x,y+15,z+17],look:[x,y,z],w,m:{pos:[x,y+15,z+16],look:[x,y+.6,z],w:w+.5,tight:1}}),
+ up=(x,q,z=.5,y=3,w=Math.max(q,21.5))=>({pos:[x,y+15,z+17],look:[x,y,z],w,m:{pos:[x,y+15,z+16],look:[x,y+.6,z],w:w+.5,h:22,tight:1}}),
  left=up(-(R+7.5)/2,R+10,.5,3.4),right=up((R+5)/2,R+6.5,.5,3.6),bathV=up(C+5.8,26,4,3.6),wide=up(0,Math.max(2*R+2,26),2),out=up(C,Math.max(R+4,18.5),1.7,3.8),close={pos:[C,9.5,14],look:[C,4,ZR],w:R+1.5},binV=up((R+11)/2,R+12,0,4);
  L.start=left;
  L.build=()=>{L.min=0;L.dripSample=true;L.addReagent('etoh',-XA,ZR);L.addReagent('agno',XA,ZR);L.addSamples(3.6,-C);
