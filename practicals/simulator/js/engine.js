@@ -35,7 +35,8 @@ E.resize=()=>{const c=$('#gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
 /* lighter picture for slower phones: fewer pixels and a smaller shadow */
 E.setLow=(v,keep)=>{E.low=v;if(keep)store.set('light',v);const s=E.sun.shadow;s.mapSize.set(v?1024:2048,v?1024:2048);s.map?.dispose();s.map=null;E.resize()};
 E.view=v=>{ // v = {pos:[..],look:[..],w: width in cm that must stay visible}
-  if(!v)return;E.last=v;const look=V(...v.look),d=V(...v.pos).sub(look).multiplyScalar(1.46);
+  if(!v)return;E.last=v;if(v.m&&$('#gl').clientWidth<700)v=v.m; // v.m: the view for a phone
+  const look=V(...v.look),d=V(...v.pos).sub(look).multiplyScalar(1.46);
   const W=v.w||14,need=W*(W>12&&!v.tight?1.28:1)/2/Math.tan(E.cam.fov*Math.PI/360)/E.cam.aspect;
   const L=Math.max(d.length(),need);E.v={pos:look.clone().add(d.setLength(L)),look};
   if(calm||E.snap){E.cur.pos.copy(E.v.pos);E.cur.look.copy(E.v.look)}
@@ -45,6 +46,9 @@ E.orbit=(dx,dy)=>{const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().s
 /* come close to point p. p stays at the same place on the screen, so the next press still hits it */
 E.close=(p,d)=>{if(E.cl&&E.ck>.25&&E.time<E.cl.t+.3)E.cl.t=E.time+1.7;else E.cl={p,d,t:E.time+1.7}};
 E.cast=(meshes)=>{const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);return E.ray.intersectObjects(meshes,true)};
+/* a finger is wide and hides the target: when it lands beside something small, use the nearest thing within 20 px */
+const RING=[8,14,20].flatMap(r=>[0,1,2,3,4,5,6,7].map(a=>[Math.cos(a*Math.PI/4)*r,Math.sin(a*Math.PI/4)*r]));
+E.near=f=>{const r=f();if(r||E.mouse)return r;const{x,y}=E.ptr;let q=null;for(const[a,b]of RING){E.ptr.x=x+a;E.ptr.y=y+b;if(q=f())break}E.ptr.x=x;E.ptr.y=y;return q};
 E.pickAt=()=>{ // nearest pickable thing under the pointer
   const L=E.lab,list=L.picks.filter(p=>p!==E.held&&p.visible!==false&&!p.userData.off);
   const own=h=>{let o=h.object;while(o&&!o.userData.pick)o=o.parent;return o},hits=E.cast(list);if(!hits.length)return null;const a=hits.map(own);return a.find(o=>o?.userData.first)||a[0]};
@@ -56,7 +60,7 @@ E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;const ox=E.
   E.mouse=e.pointerType==='mouse';E.lock=null;E.swipeStart();Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){E.press=false;if(E.surf){E.lab.surf?.('up');E.surf=false}gest=mid();dragObj=null;return}
   if(e.button===2){dragObj='orbit';return}
-  const o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();E.tap=true;
+  let o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();if(!grip&&!z&&!(o?.userData.tool||o?.userData.first)){z=E.held&&E.near(E.zoneAt);if(z)o=null;else o=o||E.near(E.pickAt)}if(o&&E.lab.before?.(o))return;E.tap=true;
   if(E.held){if(o&&(!z||o.userData.first)&&(o.userData.tool||o.userData.act)){if(o.userData.tool)E.take(o);else E.lab.pick(o.userData.pick,o)}else E.press=true;return}
   if(o){if(o.userData.tool){E.take(o);E.press=true}else if(o.userData.drag){dragObj=o}else E.lab.pick?.(o.userData.pick,o);return}
   if(E.lab.surf){const s=E.zoneAt();if(s&&E.lab.surf('down',s.z,s.pt)!==false){E.surf=true;return}}
@@ -84,7 +88,7 @@ E.tick=dt=>{E.time+=dt;const L=E.lab;
   if(c&&E.held&&E.mouse&&E.time<c.t){const z=E.prev?.z.id;if(z&&(L?.wells?.[z]||L?.tubes?.[z]))c.t=Math.max(c.t,E.time+.35);else c.t=Math.min(c.t,E.time+.3)}const on=c&&!calm&&E.mouse&&E.time<c.t&&E.held;E.ck=(E.ck||0)+((on?1:0)-(E.ck||0))*(1-Math.exp(-dt*(on?2.6:2.2)));if(c&&E.ck>.002){E.cp=E.cp&&E.ck>.02?E.cp.lerp(c.p,1-Math.exp(-dt*6)):c.p.clone();const q=E.cam.position.distanceTo(E.cp),f=clamp(c.d/q,.55,1);E.cam.position.sub(E.cp).multiplyScalar(lerp(1,f,E.ck)).add(E.cp)}
   E.cam.updateMatrixWorld();
   if(!L)return;
-  if(E.held){const o=E.held,u=o.userData;let s=E.zoneAt(),pt;
+  if(E.held){const o=E.held,u=o.userData;let s=E.press?E.near(E.zoneAt):E.zoneAt(),pt;
     if(s&&s.z.for&&!s.z.for.includes(u.pick))s=null;
     if(E.press)E.swipe(dt);const fast=E.press&&E.far&&E.rest<.14&&!(E.lock&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<12);
     if(fast&&s?.z.center){s=null;E.lock=null} // while the finger slides, the tool stays under it. It goes down only where the finger rests
@@ -104,7 +108,7 @@ E.tick=dt=>{E.time+=dt;const L=E.lab;
 E.guide=()=>{const g=$('#goal'),st=UI.step;let a=st?.at&&(typeof st.at==='function'?st.at():st.at);if(!a||!store.get('pointers',SETUP.pointers)){g.hidden=true;return}
   const p=a.p.clone().project(E.cam),c=$('#gl');g.hidden=p.z>1||$('#app').className==='home';g.textContent=a.t;const w=c.clientWidth,hw=Math.max(40,(g.offsetWidth||90)/2+8);
   g.style.left=clamp((p.x+1)/2*w,hw,w-hw)+'px';g.style.top=clamp((1-p.y)/2*c.clientHeight+(calm?0:Math.sin(E.time*4)*4),52,c.clientHeight-60)+'px'};
-E.load=lab=>{E.putBack();$('#shk').hidden=true;if(E.lab){E.scene.remove(E.lab.root);E.lab.root.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m&&!m.userData.keep){m.map?.dispose();m.dispose()}})}
+E.load=lab=>{E.putBack();$('#shk').hidden=$('#pad').hidden=true;if(E.lab){E.scene.remove(E.lab.root);E.lab.root.traverse(o=>{o.geometry?.dispose();const m=o.material;if(m&&!m.userData.keep){m.map?.dispose();m.dispose()}})}
   $('#hud').innerHTML='';E.lab=null;UI.step=null;lab.root=new THREE.Group();lab.picks=[];lab.zones=[];E.scene.add(lab.root);lab.build();E.lab=lab;E.view(lab.start);E.cur.pos.copy(E.v.pos);E.cur.look.copy(E.v.look)};
 /* helpers for labs */
 E.tool=(lab,o,o2)=>{const g=new THREE.Group();g.add(o);Object.assign(g.userData,{tool:true,inner:o},o2);g.position.set(...o2.at);const H=o2.hit||[1.1,8];g.userData.H0=H[1];const hit=new THREE.Mesh(new THREE.CylinderGeometry(H[0],H[0],H[1]));hit.position.y=H[1]/2;hit.visible=false;o.add(hit);lab.root.add(g);lab.picks.push(g);return g};
@@ -125,21 +129,23 @@ const UI={step:null,
   hud(id,html){let e=document.getElementById('h-'+id);if(html==null){e?.remove();return}if(!e){e=document.createElement('div');e.id='h-'+id;$('#hud').append(e)}if(e.innerHTML!==html)e.innerHTML=html},
   open(lab){UI.lab=lab;UI.step=null;UI.reported=false;
     $('#panel').innerHTML=`<div class="top"><button class="btn" id="back">‹ All labs</button><button class="btn" id="again">Restart test</button><button class="btn" id="snd">Sound ${Snd.on?'on':'off'}</button></div>
-    <div class="bar"><i id="prog"></i></div><div id="now"></div><div id="ctl"></div><div id="rep"></div><details><summary class="btn" style="margin-top:14px;padding-top:9px">All steps</summary><ol id="steps">${lab.steps.map(s=>`<li>${s.t}</li>`).join('')}</ol></details>`;
+    <div class="bar"><i id="prog"></i></div><div id="now"></div><div id="ctl"></div><div id="redos"></div><div id="rep"></div><details><summary class="btn" style="margin-top:14px;padding-top:9px">All steps</summary><ol id="steps">${lab.steps.map(s=>`<li>${s.t}</li>`).join('')}</ol></details>`;
     const nt=SETUP.tests.indexOf(lab.id);$('#course').textContent=SETUP.course||'';$('#pill i').textContent=nt<0?'':`Test ${nt+1} of ${SETUP.tests.length}`;$('#pill b').textContent=lab.title;
     $('#back').onclick=()=>App.home();$('#again').onclick=()=>App.open(lab.id);$('#snd').onclick=e=>{Snd.on=!Snd.on;store.set('sound',Snd.on);e.target.textContent='Sound '+(Snd.on?'on':'off')};UI.check()},
-  check(){const L=UI.lab;if(!L||E.lab!==L)return;let i=L.steps.findIndex(s=>!(s.ok=s.ok||!!s.done()));if(i<0)i=L.steps.length;const s=L.steps[i]||null;UI.shk(s);
+  check(){const L=UI.lab;if(!L||E.lab!==L)return;let i=L.steps.findIndex(s=>!(s.ok=s.ok||!!s.done()));if(i<0)i=L.steps.length;const s=L.steps[i]||null;UI.shk(s);UI.pad(L.pad?.());
     if(s===UI.step&&UI.i===i)return;if(L.snap&&s){L.snaps=(L.snaps||[]).slice(0,i);L.snaps[i]=L.snap()}const first=UI.i===undefined||UI.step===null;UI.step=s;UI.i=i;if(!first)Snd.good();
     $('#prog').style.width=i/L.steps.length*100+'%';[...$('#steps').children].forEach((li,j)=>li.className=j<i?'ok':j===i?'on':'');
-    const n=$('#now');n.hidden=!s;if(s)n.innerHTML=`<span class="n"><small>STEP</small>${i+1}</span><b>${UI.mark(s.t)}</b><p>${s.how}</p><div class="redo"><button class="btn" id="redo">↺ Restart this step</button>${L.snaps?.slice(0,i).some(Boolean)?'<button class="btn" id="prev">‹ Go back a step</button>':''}</div>${s.why?`<details><summary>Dr. NAM says: why?</summary><p>${s.why}</p></details>`:''}`;
-    if(s){$('#redo').onclick=()=>UI.redo(i);const p=$('#prev');if(p)p.onclick=()=>{let k=i-1;while(k>0&&!L.snaps[k])k--;UI.redo(k)}}
+    const n=$('#now');n.hidden=!s;if(s)n.innerHTML=`<span class="n"><small>STEP</small>${i+1}</span><b>${UI.mark(s.t)}</b><p>${s.how}</p>${s.why?`<details><summary>Dr. NAM says: why?</summary><p>${s.why}</p></details>`:''}`;
+    $('#redos').innerHTML=s?`<div class="redo"><button class="btn" id="redo">↺ Restart this step</button>${L.snaps?.slice(0,i).some(Boolean)?'<button class="btn" id="prev">‹ Go back a step</button>':''}</div>`:'';if(s){$('#redo').onclick=()=>UI.redo(i);const p=$('#prev');if(p)p.onclick=()=>{let k=i-1;while(k>0&&!L.snaps[k])k--;UI.redo(k)}}
     if(s?.view){const v=s.view;setTimeout(()=>{if(UI.step===s)E.view(v)},first?0:500)}
     $('#ctl').innerHTML='';s?.ui?.($('#ctl'));$('#panel').scrollTop=0;
     if(!s)UI.report(L)},
   /* start step k again from the way the bench was when that step began */
   redo(k){const L=UI.lab,s=L?.snaps?.[k];if(!s)return;E.putBack();E.cl=null;L.unsnap(s);L.steps.forEach((q,j)=>{q.ok=j<k});$('#hud').innerHTML='';$('#rep').innerHTML='';UI.reported=false;UI.step=null;UI.i=undefined;UI.check();UI.toast(`Step ${k+1} starts again.`,'')},
   /* a shake button on the picture, for the steps that need it */
-  shk(s){const b=$('#shk'),on=!!s?.shake&&(!s.shake.when||s.shake.when());b.hidden=!on;if(on){b.textContent=s.shake.t;b.onclick=s.shake.f}},
+  shk(s){const b=$('#shk'),on=!!s?.shake&&(!s.shake.when||s.shake.when());b.hidden=!on;if(on){b.textContent=s.shake.t;b.className=s.shake.small?'small':'';b.onclick=s.shake.f}},
+  /* minus and plus on the picture, for a knob on a machine: p={html,down,up} */
+  pad(p){const b=$('#pad');b.hidden=!p;if(!p)return;const t=b.children[1];if(t.innerHTML!==p.html)t.innerHTML=p.html;b.children[0].onclick=p.down;b.children[2].onclick=p.up},
   btn(el,t,f){const b=document.createElement('button');b.className='go';b.textContent=t;b.onclick=f;el.append(b);return b},
   report(L){if(UI.reported)return;UI.reported=true;const r=L.report(),s=r.filter(x=>x[0]).length;const best=store.get('best',{});best[L.id]=Math.max(best[L.id]||0,Math.round(s/r.length*100));store.set('best',best);
     const e=$('#rep');e.innerHTML=`<h2 style="margin-top:14px">${s} of ${r.length} done well</h2><ul class="rep">${r.map(([ok,t,d])=>`<li class="${ok?'y':'n'}">${t}${d?`<small>${d}</small>`:''}</li>`).join('')}</ul><label for="who">Your name or student ID, for the report</label><input type="text" id="who" autocomplete="off">`;$('#who').value=store.get('who','');$('#who').oninput=ev=>store.set('who',ev.target.value);
