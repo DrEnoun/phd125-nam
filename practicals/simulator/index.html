@@ -6,7 +6,8 @@
 <meta name="claude:search" content="A hands-on 3D organic chemistry lab simulation for functional group tests. Students pick up droppers, bottles and test tubes, count drops, warm tubes in a water bath, and see the color change, bubbles, precipitate or silver mirror. Technique decides the result, and students must find the functional group in six unlabeled samples, A to F, as in the real practical. Realistic glassware on a dark lab bench with soft light, in the style of the Dr. NAM 3D lab videos. Also known as a lab simulator or chemistry practical.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Oswald:wght@500;600&display=swap">
-<link rel="stylesheet" href="lab.css?v=17">
+<link rel="stylesheet" href="lab.css?v=18">
+<script>fetch("ver.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();if(/^\d+$/.test(t)&&+t>18&&!location.search.includes("v="+t))location.replace(location.pathname+"?v="+t+location.hash)}).catch(()=>{})</script>
 </head>
 <body>
 <div id="app">
@@ -19,7 +20,7 @@
     <div id="hud"></div>
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="cam">
-      <button id="pl" aria-label="Look left">‹</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="ptn" aria-pressed="false">⟳ Turn</button><button id="zre">Reset view</button><button id="pr" aria-label="Look right">›</button>
+      <button id="pl" aria-label="Move left. Hold to keep moving">‹<small>Move</small></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zre">Reset view</button><button id="pr" aria-label="Move right. Hold to keep moving">›<small>Move</small></button>
     </div>
     <button id="drop" hidden>Put it back</button>
     <button id="shk" hidden></button>
@@ -36,17 +37,17 @@
   <p id="load">Setting up the bench…</p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/settings.js?v=17"></script>
-<script src="js/engine.js?v=17"></script>
-<script src="js/props.js?v=17"></script>
-<script src="js/chem-props.js?v=17"></script>
-<script src="js/chem-core.js?v=17"></script>
-<script src="js/chem-bench.js?v=17"></script>
-<script src="js/p2-session.js?v=17"></script>
-<script src="js/lab-p2-tile.js?v=17"></script>
-<script src="js/lab-p2-tubes.js?v=17"></script>
-<script src="js/lab-p2-heat.js?v=17"></script>
-<script src="js/lab-p2-results.js?v=17"></script>
-<script src="js/main.js?v=17"></script>
+<script src="js/settings.js?v=18"></script>
+<script src="js/engine.js?v=18"></script>
+<script src="js/props.js?v=18"></script>
+<script src="js/chem-props.js?v=18"></script>
+<script src="js/chem-core.js?v=18"></script>
+<script src="js/chem-bench.js?v=18"></script>
+<script src="js/p2-session.js?v=18"></script>
+<script src="js/lab-p2-tile.js?v=18"></script>
+<script src="js/lab-p2-tubes.js?v=18"></script>
+<script src="js/lab-p2-heat.js?v=18"></script>
+<script src="js/lab-p2-results.js?v=18"></script>
+<script src="js/main.js?v=18"></script>
 </body>
 </html>

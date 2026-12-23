@@ -32,19 +32,17 @@ E.init=()=>{
   cv.addEventListener('webglcontextlost',()=>{E.lost=setTimeout(()=>UI.toast('The picture stopped. Please reload the page. Your saved results stay.','bad'),2500)});cv.addEventListener('webglcontextrestored',()=>clearTimeout(E.lost));
   cv.addEventListener('pointerleave',()=>{$('#tip').hidden=true});
   cv.addEventListener('wheel',e=>{e.preventDefault();E.zoom(Math.exp(e.deltaY*.001))},{passive:false});
-  $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);{ // the row of buttons under the picture is also a place to swipe, from any point on it
-    const c=$('#cam');let d=null,no=0;c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;E.glide=0;d={id:e.pointerId,x:e.clientX,x0:e.clientX,on:false}});
-    c.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId||!E.lab?.picks)return;if(!d.on&&Math.abs(e.clientX-d.x0)>8){d.on=true;try{c.setPointerCapture(e.pointerId)}catch{}}if(d.on)E.swp((e.clientX-d.x)*(E.trn?1:2),0);d.x=e.clientX});
-    const end=()=>{if(d?.on)no=performance.now()+350;d=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
-    c.addEventListener('click',e=>{if(performance.now()<no){e.stopPropagation();e.preventDefault()}},true)}
-  $('#ptn').onclick=()=>E.turn(!E.trn);$('#pl').onclick=()=>E.side(-1);$('#pr').onclick=()=>E.side(1);
+  $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);// hold a button and the view keeps moving. A short tap gives one step
+  for(const[id,k,d]of[['pl','x',-1],['pr','x',1]]){const b=$('#'+id),stop=()=>{if(E.auto?.id===id)E.auto.on=false};
+    b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}E.glide=0;E.auto={id,k,d,on:true,n:0}});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,stop);addEventListener('blur',stop);
+    b.addEventListener('click',e=>{if(!e.detail&&E.time-(E.autoT??-9)>.5)E.auto={id,k,d,on:false,n:0}})} // from the keyboard
   $('#drop').onclick=()=>E.putBack();
-  addEventListener('keydown',e=>{if(e.key==='Escape')E.putBack()});
+  addEventListener('keydown',e=>{if(e.key==='Escape')E.putBack()});cv.addEventListener('keydown',e=>{const a={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];if(a&&E.lab?.picks){e.preventDefault();E.orbit(...a)}});
 };
 E.resize=()=>{const c=$('#gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;E.r.setPixelRatio(E.low?1:Math.min(devicePixelRatio,E.mid?1.3:innerWidth<800?1.75:2));E.r.setSize(w,h,false);E.cam.aspect=w/h;E.cam.updateProjectionMatrix();if(E.last&&!$('#stage').classList.contains('moved'))E.view(E.last);};
 /* lighter picture for slower phones: fewer pixels and a smaller shadow */
 E.setLow=(v,keep)=>{E.low=v;if(keep)store.set('light',v);const s=E.sun.shadow;s.mapSize.set(v?1024:2048,v?1024:2048);s.map?.dispose();s.map=null;E.resize()};
-E.view=v=>{if(E.trn)E.turn(false); // v = {pos:[..],look:[..],w: width in cm that must stay visible}
+E.view=v=>{E.auto=null; // v = {pos:[..],look:[..],w: width in cm that must stay visible}
   if(!v)return;E.last=v;E.moved(false);if(v.m&&$('#gl').clientWidth<700)v=v.m; // v.m: the view for a phone
   const look=V(...v.look),d=V(...v.pos).sub(look).multiplyScalar(1.46);
   const W=v.w||14,need=W*(W>12&&!v.tight?1.28:1)/2/Math.tan(E.cam.fov*Math.PI/360)/E.cam.aspect;
@@ -54,16 +52,14 @@ E.view=v=>{if(E.trn)E.turn(false); // v = {pos:[..],look:[..],w: width in cm tha
 /* the Reset view button also shows on a phone while a tool is in the hand, once the view was moved */
 E.moved=v=>$('#stage').classList.toggle('moved',v);
 E.zoom=f=>{E.moved(true);const d=E.v.pos.clone().sub(E.v.look),l=clamp(d.length()*f,9,130);E.v.pos=E.v.look.clone().add(d.setLength(l))};
-E.orbit=(dx,dy)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.05,1.5);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s))};
+E.orbit=(dx,dy,now)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.02,1.54);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s));if(now){const c=E.cur,q=new THREE.Spherical().setFromVector3(c.pos.clone().sub(c.look));q.theta-=dx*.006;q.phi=clamp(q.phi-dy*.006,.02,1.54);c.pos.setFromSpherical(q).add(c.look)}};
 /* slide the view along the bench, up to the things at its ends. px: the picture follows a finger */
 E.ends=()=>{const L=E.lab;if(!L.ends){const x=[...L.picks,...L.zones.filter(z=>!z.parent).map(z=>z.mesh)].map(o=>(o.userData.hp||o.getWorldPosition(V(0,0,0))).x);L.ends=[Math.min(-6,...x),Math.max(6,...x)]}return L.ends};
 E.pan=(r,k,now)=>{const[a,b]=E.ends(),v=E.v,q=Math.atan2(v.pos.x-v.look.x,v.pos.z-v.look.z),c=Math.cos(q),n=Math.sin(q),dx=r*c+k*n,dz=k*c-r*n,x=clamp(v.look.x+dx,a,b)-v.look.x,z=clamp(v.look.z+dz,-6,12)-v.look.z;if(!x&&!z)return;E.moved(true);for(const p of now?[v.pos,v.look,E.cur.pos,E.cur.look]:[v.pos,v.look]){p.x+=x;p.z+=z}};
 E.cmpx=()=>2*E.v.pos.distanceTo(E.v.look)*Math.tan(E.cam.fov*Math.PI/360)/$('#gl').clientHeight;
 E.slide=(dx,dy)=>{const k=E.cmpx(),d=E.v.pos.clone().sub(E.v.look).normalize();E.pan(-dx*k,-dy*k/Math.max(.35,d.y),true)};
-/* the Turn button: one finger turns the view all the way around, and up and down */
-E.turn=v=>{E.trn=v;const b=$('#ptn');b.setAttribute('aria-pressed',v);$('#pl').textContent=v?'↻':'‹';$('#pr').textContent=v?'↺':'›';$('#pl').setAttribute('aria-label',v?'Turn left':'Look left');$('#pr').setAttribute('aria-label',v?'Turn right':'Look right')};
-E.swp=(dx,dy)=>E.trn?E.orbit(dx*1.3,dy*1.1):E.slide(dx,dy);
-E.side=s=>!E.lab?.picks?0:E.trn?E.orbit(-s*Math.PI/4/.006,0):E.pan(s*E.cmpx()*$('#gl').clientWidth*.5,0);
+/* the Move and Turn buttons: at least one step, and on for as long as the button is held */
+E.step=dt=>{const a=E.auto;if(!a)return;if(!E.lab?.picks){E.auto=null;return}const one=a.k==='t'?Math.PI/6:1,v=(a.k==='t'?1.75:1.5)*Math.min(1,.45+a.n*(a.k==='t'?.9:1)),q=a.on?v*dt:Math.min(v*dt,one-a.n);E.autoT=E.time;if(!a.on&&a.n>=one-1e-6){E.auto=null;return}a.n+=q;if(a.k==='t')E.orbit(-a.d*q/.006,0,true);else E.pan(a.d*q*E.cmpx()*$('#gl').clientWidth*.45,0,true)};
 /* come close to point p. p stays at the same place on the screen, so the next press still hits it */
 E.close=(p,d)=>{if(E.cl&&E.ck>.25&&E.time<E.cl.t+.3)E.cl.t=E.time+1.7;else E.cl={p,d,t:E.time+1.7}};
 E.cast=(meshes)=>{const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);return E.ray.intersectObjects(meshes,true)};
@@ -77,32 +73,33 @@ E.zoneAt=()=>{const L=E.lab,h=E.cast(L.zones.filter(z=>!z.off&&(!E.held||!z.for|
 const pts=new Map();let dragObj=null,gest=null;
 E.off={x:0,y:0};
 const setPtr=e=>{const b=$('#gl').getBoundingClientRect();E.ptr.x=e.clientX-b.left+E.off.x;E.ptr.y=e.clientY-b.top+E.off.y;E.ptr.on=true};
-/* one finger: touch and go slides the bench, also when the finger lands on a tool. A tap, or a finger that stays a moment, uses the tool */
+/* one finger: a swipe turns the view freely, also when the finger lands on a tool. A tap, or a finger that stays a moment, uses the tool */
 let wait=null;
 E.nearTool=(x,y)=>{const u=E.held.userData,c=$('#gl'),q=v=>{v.project(E.cam);return[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},a=q(E.held.getWorldPosition(V(0,0,0))),b=q(E.held.localToWorld(V(0,u.H0||4,0))),dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<45};
-E.hold=e=>{const b=$('#gl').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p={...E.ptr};if(E.held&&E.nearTool(x,y))return false;E.ptr.x=x;E.ptr.y=y;const m=E.mouse;E.mouse=false;const o=E.near(E.pickAt)||E.held&&E.near(E.zoneAt);E.mouse=m;E.ptr.x=p.x;E.ptr.y=p.y;if(!o&&!E.held)return false;
-  wait={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:E.time+(E.trn?.45:o?.09:.2),type:e.pointerType,el:e.target};try{$('#gl').setPointerCapture(e.pointerId)}catch{}Snd.wake();return true};
+E.hold=e=>{const b=$('#gl').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p={...E.ptr};if(E.held&&E.nearTool(x,y))return false;E.ptr.x=x;E.ptr.y=y;const m=E.mouse;E.mouse=false;const o=E.held&&E.near(E.zoneAt)||E.near(E.pickAt)||0;E.mouse=m;E.ptr.x=p.x;E.ptr.y=p.y;if(!o&&!E.held)return false;
+  wait={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:E.time+(!E.held?.22:o.z?.1:.2),type:e.pointerType,el:e.target};try{$('#gl').setPointerCapture(e.pointerId)}catch{}Snd.wake();return true};
 E.go=()=>{const w=wait;wait=null;E.down({go:true,isPrimary:true,button:0,pointerId:w.id,pointerType:w.type,clientX:w.x,clientY:w.y,target:w.el})};
 E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;E.glide=0;
   if(e.pointerType!=='mouse'&&!e.go){if(wait&&e.pointerId!==wait.id&&!e.isPrimary){pts.set(wait.id,{x:wait.x,y:wait.y});wait=null}else{wait=null;if(e.isPrimary)pts.clear();if(!pts.size&&E.hold(e))return}}
   if(e.isPrimary)pts.clear();const ox=E.ptr.x,oy=E.ptr.y;E.off={x:0,y:0};setPtr(e);const grip=E.held&&e.pointerType!=='mouse'&&!pts.size&&!E.home()&&E.onTool()&&(E.mouse=false,[undefined,E.prev.z].includes(E.near(E.zoneAt)?.z));if(grip){E.off={x:ox-E.ptr.x,y:oy-E.ptr.y};E.ptr.x=ox;E.ptr.y=oy}try{$('#gl').setPointerCapture(e.pointerId)}catch{}
   E.mouse=e.pointerType==='mouse';E.lock=null;E.swipeStart();Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){E.press=false;if(E.surf){E.lab.surf?.('up');E.surf=false}gest=mid();dragObj=null;return}
-  if(e.button===2){dragObj='orbit';return}
+  if(e.pointerType==='mouse'&&(e.button||e.shiftKey)){dragObj=e.button===2?'orbit':'pan';return} // right button turns, middle button or Shift moves
   if(!grip&&E.held?.userData.pick!=='drop'){const v=E.cast(E.lab.zones.filter(q=>q.id.startsWith('v:')).map(q=>q.mesh))[0];if(v&&!E.pickAt()&&!(E.held&&E.zoneAt()))UI.toast(E.held?`You are holding: ${E.held.userData.name}. Tap a clean dropper first.`:'Tap a clean dropper first.','')}
   let o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();if(!grip&&!z&&!(o?.userData.tool||o?.userData.first)){z=E.held&&E.near(E.zoneAt);if(z)o=null;else o=o||(E.held&&E.home()?null:E.near(E.pickAt))}if(o&&E.lab.before?.(o))return;E.tap=true;E.rk=null;
   if(E.held&&!grip&&E.time-E.tk>.35&&E.home()){E.rk=E.held;if(E.left&&E.shaken()){E.press=true;return}}
+  if(E.held&&E.mouse&&!o&&!z&&!E.rk&&E.shaken()){dragObj='orbit';return} // with a tool in the hand, a drag on an empty place turns the view
   if(E.held){if(o&&(!z||o.userData.first)&&(o.userData.tool||o.userData.act)){if(o.userData.tool)E.take(o);else E.lab.pick(o.userData.pick,o)}else E.press=true;return}
   if(o){if(o.userData.tool){E.take(o);E.press=true}else if(o.userData.drag){dragObj=o}else E.lab.pick?.(o.userData.pick,o);return}
   if(E.lab.surf){const s=E.zoneAt();if(s&&E.lab.surf('down',s.z,s.pt)!==false){E.surf=true;return}}
   dragObj='orbit'};
 const mid=()=>{const [a,b]=[...pts.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x)}};
 E.move=e=>{if(!E.lab||!E.lab.picks)return;
-  if(wait&&wait.id===e.pointerId){wait.x=e.clientX;wait.y=e.clientY;if(Math.hypot(wait.x-wait.x0,wait.y-wait.y0)>12){pts.clear();pts.set(wait.id,{x:wait.x0,y:wait.y0});wait=null;E.press=E.tap=false;dragObj='orbit';E.ax_=null}else return}
+  if(wait&&wait.id===e.pointerId){wait.x=e.clientX;wait.y=e.clientY;if(Math.hypot(wait.x-wait.x0,wait.y-wait.y0)>(E.held?12:8)){pts.clear();pts.set(wait.id,{x:wait.x0,y:wait.y0});wait=null;E.press=E.tap=false;dragObj='orbit';E.ax_=null}else return}
   const p=pts.get(e.pointerId),dx=p?e.clientX-p.x:0,dy=p?e.clientY-p.y:0;if(p){p.x=e.clientX;p.y=e.clientY}if(e.pointerType==='mouse'||!E.held||pts.size<2&&dragObj!=='orbit')setPtr(e);if((E.off.x||E.off.y)&&Math.hypot(E.ptr.x-E.sx,E.ptr.y-E.sy)>12){E.off={x:0,y:0};setPtr(e)} // the finger slides: the tip comes to the finger
   if(pts.size===2){const m=mid();E.zoom(gest.d/m.d);E.slide(m.x-gest.x,m.y-gest.y);let t=m.a-gest.a;t=Math.atan2(Math.sin(t),Math.cos(t));E.orbit(t/.006,0); // two fingers: move, zoom and turn
     gest=m;return}
-  if(p&&dragObj==='orbit'){if(e.pointerType==='mouse')E.orbit(dx,dy);else{const n=performance.now(),d=Math.max(1,n-(E.vt||0));E.dxs=(E.ax_?E.dxs:0)+dx;E.dys=(E.ax_?E.dys:0)+dy;E.ax_=E.ax_&&Math.hypot(E.dxs,E.dys)>30?E.ax_:Math.abs(E.dxs)*1.5>=Math.abs(E.dys)?'x':'y';E.vel=d>80?0:lerp(E.vel||0,dx/d*1000,.4);E.vt=n;E.swp(dx*1.2,E.ax_==='x'?0:dy)}}else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
+  if(p&&dragObj==='orbit'){if(e.pointerType==='mouse')E.orbit(dx*1.5,dy*1.1,true);else{const n=performance.now(),d=Math.max(1,n-(E.vt||0));E.vel=d>80?0:lerp(E.vel||0,dx/d*1000,.4);E.vt=n;E.orbit(dx*1.7,dy*1.15,true)}}else if(p&&dragObj==='pan')E.slide(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
   if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}};
 /* is the finger over the rack that the tube in the hand came from? A tall tube that still floats over the water bath can hide the rack behind it, so this counts before a grip on the tube */
@@ -118,14 +115,14 @@ E.swipeStart=()=>{E.sx=E.ax=E.ptr.x;E.sy=E.ay=E.ptr.y;E.rest=0;E.far=false;E.pz=
 E.swipe=dt=>{const{x,y}=E.ptr;E.rest+=dt;if(Math.hypot(x-E.ax,y-E.ay)>6){E.ax=x;E.ay=y;E.rest=0}if(Math.hypot(x-E.sx,y-E.sy)>24)E.far=true};
 /* a finger on the rubber top of the tool in the hand squeezes it where it is. The tool does not jump away */
 E.onTool=()=>{const o=E.held,u=o.userData;if(!E.prev?.z.center||!u.H0)return false;const c=$('#gl'),q=v=>{v.project(E.cam);return[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},a=q(o.getWorldPosition(V(0,0,0))),b=q(o.localToWorld(V(0,u.H0,0))),dx=b[0]-a[0],dy=b[1]-a[1],t=((E.ptr.x-a[0])*dx+(E.ptr.y-a[1])*dy)/(dx*dx+dy*dy);return t>.3&&t<1.12&&Math.hypot(E.ptr.x-a[0]-dx*t,E.ptr.y-a[1]-dy*t)<15};
-E.up=e=>{if(wait&&wait.id===e.pointerId){if(e.type!=='pointerup'){wait=null;return}E.go()}const slid=dragObj==='orbit';pts.delete(e.pointerId);if(!pts.size){if(slid){if(e.pointerType!=='mouse'&&E.ax_==='x'&&performance.now()-E.vt<60&&Math.abs(E.vel)>150)E.glide=clamp(E.vel,-900,900);E.ax_=null}else E.drop();if(E.tap)E.late=true;else E.press=false; /* a very quick tap still counts */
+E.up=e=>{if(wait&&wait.id===e.pointerId){if(e.type!=='pointerup'){wait=null;return}E.go()}const slid=dragObj==='orbit';pts.delete(e.pointerId);if(!pts.size){if(slid){if(e.pointerType!=='mouse'&&performance.now()-E.vt<60&&Math.abs(E.vel)>150)E.glide=clamp(E.vel,-900,900);E.ax_=null}else E.drop();if(E.tap)E.late=true;else E.press=false; /* a very quick tap still counts */
 dragObj=null;if(E.surf){E.surf=false;const s=E.zoneAt();E.lab?.surf?.('up',s?.z,s?.pt)}}};
 E.take=o=>{E.putBack(true);const u=o.userData;u.hp=u.hp||o.position.clone();u.hr=u.hr||o.rotation.clone();E.held=o;E.left=false;E.tk=E.time;E.scene.attach(o);
   u.inner.position.y=u.flip?-u.H:0;$('#tip').hidden=true;$('#drop').hidden=false;$('#drop').textContent='Put back: '+u.name.toLowerCase();$('#gl').style.cursor='none';Snd.click();E.prev=null;E.lab.onTake?.(o)};
 E.putBack=()=>{const o=E.held;if(!o)return;const u=o.userData;E.held=null;E.press=false;u.inner.position.y=0;E.lab?.root.attach(o);o.position.copy(u.hp);o.rotation.copy(u.hr);$('#drop').hidden=true;$('#gl').style.cursor='grab';E.lab.onDrop?.(o)};
 const plane=new THREE.Plane(V(0,1,0),0);
-E.tick=dt=>{E.time+=dt;const L=E.lab;if(wait&&E.time>wait.t)E.go();
-  if(E.glide&&L?.picks){E.swp(E.glide*dt*1.2,0);E.glide*=Math.exp(-dt*7);if(Math.abs(E.glide)<25)E.glide=0} // the bench keeps moving a little after a quick swipe
+E.tick=dt=>{E.time+=dt;const L=E.lab;if(wait&&E.time>wait.t)E.go();E.step(dt);
+  if(E.glide&&L?.picks){E.orbit(E.glide*dt*.9,0,true);E.glide*=Math.exp(-dt*5);if(Math.abs(E.glide)<25)E.glide=0} // the view keeps turning a little after a quick swipe
   const k=1-Math.exp(-dt*5);{ // the camera goes around the bench, never through it
     const c=E.cur,A=new THREE.Spherical().setFromVector3(c.pos.clone().sub(c.look)),B=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look)),t=B.theta-A.theta;A.theta+=Math.atan2(Math.sin(t),Math.cos(t))*k;A.phi=lerp(A.phi,B.phi,k);A.radius=lerp(A.radius,B.radius,k);c.look.lerp(E.v.look,k);c.pos.setFromSpherical(A).add(c.look)}
   E.cam.position.copy(E.cur.pos);E.cam.lookAt(E.cur.look);
