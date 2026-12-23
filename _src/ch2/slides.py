@@ -139,7 +139,7 @@ def build():
          "notes": "NAM-ALKANE 12.10 example and exercise."})
     add({"t": "table", "sec": 1, "lo": LO2, "title": "Physical properties of alkanes",
          "head": ["Alkane", "Formula", "Melting point (°C)", "Boiling point (°C)", "State at 20 °C"],
-         "rows": [["methane", "CH<sub>4</sub>", "−182", "−164", "gas"], ["propane", "C<sub>3</sub>H<sub>8</sub>", "−190", "−42", "gas"],
+         "rows": [["methane", "CH<sub>4</sub>", "−182", "−161.5", "gas"], ["propane", "C<sub>3</sub>H<sub>8</sub>", "−190", "−42", "gas"],
                   ["butane", "C<sub>4</sub>H<sub>10</sub>", "−138", "−1", "gas"], ["pentane", "C<sub>5</sub>H<sub>12</sub>", "−130", "36", "liquid"],
                   ["hexane", "C<sub>6</sub>H<sub>14</sub>", "−95", "69", "liquid"], ["octane", "C<sub>8</sub>H<sub>18</sub>", "−57", "125", "liquid"],
                   ["decane", "C<sub>10</sub>H<sub>22</sub>", "−30", "174", "liquid"]],
