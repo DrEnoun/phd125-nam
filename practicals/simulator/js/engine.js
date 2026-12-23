@@ -34,17 +34,17 @@ E.init=()=>{
   cv.addEventListener('wheel',e=>{e.preventDefault();E.zoom(Math.exp(e.deltaY*.001))},{passive:false});
   $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);{ // the row of buttons under the picture is also a place to swipe, from any point on it
     const c=$('#cam');let d=null,no=0;c.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;E.glide=0;d={id:e.pointerId,x:e.clientX,x0:e.clientX,on:false}});
-    c.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId||!E.lab?.picks)return;if(!d.on&&Math.abs(e.clientX-d.x0)>8){d.on=true;try{c.setPointerCapture(e.pointerId)}catch{}}if(d.on)E.slide((e.clientX-d.x)*2,0);d.x=e.clientX});
+    c.addEventListener('pointermove',e=>{if(!d||d.id!==e.pointerId||!E.lab?.picks)return;if(!d.on&&Math.abs(e.clientX-d.x0)>8){d.on=true;try{c.setPointerCapture(e.pointerId)}catch{}}if(d.on)E.swp((e.clientX-d.x)*(E.trn?1:2),0);d.x=e.clientX});
     const end=()=>{if(d?.on)no=performance.now()+350;d=null};c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
     c.addEventListener('click',e=>{if(performance.now()<no){e.stopPropagation();e.preventDefault()}},true)}
-  $('#pl').onclick=()=>E.side(-1);$('#pr').onclick=()=>E.side(1);
+  $('#ptn').onclick=()=>E.turn(!E.trn);$('#pl').onclick=()=>E.side(-1);$('#pr').onclick=()=>E.side(1);
   $('#drop').onclick=()=>E.putBack();
   addEventListener('keydown',e=>{if(e.key==='Escape')E.putBack()});
 };
 E.resize=()=>{const c=$('#gl'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;E.r.setPixelRatio(E.low?1:Math.min(devicePixelRatio,E.mid?1.3:innerWidth<800?1.75:2));E.r.setSize(w,h,false);E.cam.aspect=w/h;E.cam.updateProjectionMatrix();if(E.last&&!$('#stage').classList.contains('moved'))E.view(E.last);};
 /* lighter picture for slower phones: fewer pixels and a smaller shadow */
 E.setLow=(v,keep)=>{E.low=v;if(keep)store.set('light',v);const s=E.sun.shadow;s.mapSize.set(v?1024:2048,v?1024:2048);s.map?.dispose();s.map=null;E.resize()};
-E.view=v=>{ // v = {pos:[..],look:[..],w: width in cm that must stay visible}
+E.view=v=>{if(E.trn)E.turn(false); // v = {pos:[..],look:[..],w: width in cm that must stay visible}
   if(!v)return;E.last=v;E.moved(false);if(v.m&&$('#gl').clientWidth<700)v=v.m; // v.m: the view for a phone
   const look=V(...v.look),d=V(...v.pos).sub(look).multiplyScalar(1.46);
   const W=v.w||14,need=W*(W>12&&!v.tight?1.28:1)/2/Math.tan(E.cam.fov*Math.PI/360)/E.cam.aspect;
@@ -54,13 +54,16 @@ E.view=v=>{ // v = {pos:[..],look:[..],w: width in cm that must stay visible}
 /* the Reset view button also shows on a phone while a tool is in the hand, once the view was moved */
 E.moved=v=>$('#stage').classList.toggle('moved',v);
 E.zoom=f=>{E.moved(true);const d=E.v.pos.clone().sub(E.v.look),l=clamp(d.length()*f,9,130);E.v.pos=E.v.look.clone().add(d.setLength(l))};
-E.orbit=(dx,dy)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.05,1.5);s.theta=clamp(s.theta,-1.5,1.5);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s))};
+E.orbit=(dx,dy)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look));s.theta-=dx*.006;s.phi=clamp(s.phi-dy*.006,.05,1.5);E.v.pos=E.v.look.clone().add(V(0,0,0).setFromSpherical(s))};
 /* slide the view along the bench, up to the things at its ends. px: the picture follows a finger */
 E.ends=()=>{const L=E.lab;if(!L.ends){const x=[...L.picks,...L.zones.filter(z=>!z.parent).map(z=>z.mesh)].map(o=>(o.userData.hp||o.getWorldPosition(V(0,0,0))).x);L.ends=[Math.min(-6,...x),Math.max(6,...x)]}return L.ends};
-E.pan=(dx,dz,now)=>{const[a,b]=E.ends(),v=E.v,x=clamp(v.look.x+dx,a,b)-v.look.x,z=clamp(v.look.z+dz,-6,12)-v.look.z;if(!x&&!z)return;E.moved(true);for(const p of now?[v.pos,v.look,E.cur.pos,E.cur.look]:[v.pos,v.look]){p.x+=x;p.z+=z}};
+E.pan=(r,k,now)=>{const[a,b]=E.ends(),v=E.v,q=Math.atan2(v.pos.x-v.look.x,v.pos.z-v.look.z),c=Math.cos(q),n=Math.sin(q),dx=r*c+k*n,dz=k*c-r*n,x=clamp(v.look.x+dx,a,b)-v.look.x,z=clamp(v.look.z+dz,-6,12)-v.look.z;if(!x&&!z)return;E.moved(true);for(const p of now?[v.pos,v.look,E.cur.pos,E.cur.look]:[v.pos,v.look]){p.x+=x;p.z+=z}};
 E.cmpx=()=>2*E.v.pos.distanceTo(E.v.look)*Math.tan(E.cam.fov*Math.PI/360)/$('#gl').clientHeight;
 E.slide=(dx,dy)=>{const k=E.cmpx(),d=E.v.pos.clone().sub(E.v.look).normalize();E.pan(-dx*k,-dy*k/Math.max(.35,d.y),true)};
-E.side=s=>E.lab?.picks&&E.pan(s*E.cmpx()*$('#gl').clientWidth*.5,0);
+/* the Turn button: one finger turns the view all the way around, and up and down */
+E.turn=v=>{E.trn=v;const b=$('#ptn');b.setAttribute('aria-pressed',v);$('#pl').textContent=v?'↻':'‹';$('#pr').textContent=v?'↺':'›';$('#pl').setAttribute('aria-label',v?'Turn left':'Look left');$('#pr').setAttribute('aria-label',v?'Turn right':'Look right')};
+E.swp=(dx,dy)=>E.trn?E.orbit(dx*1.3,dy*1.1):E.slide(dx,dy);
+E.side=s=>!E.lab?.picks?0:E.trn?E.orbit(-s*Math.PI/4/.006,0):E.pan(s*E.cmpx()*$('#gl').clientWidth*.5,0);
 /* come close to point p. p stays at the same place on the screen, so the next press still hits it */
 E.close=(p,d)=>{if(E.cl&&E.ck>.25&&E.time<E.cl.t+.3)E.cl.t=E.time+1.7;else E.cl={p,d,t:E.time+1.7}};
 E.cast=(meshes)=>{const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);return E.ray.intersectObjects(meshes,true)};
@@ -78,7 +81,7 @@ const setPtr=e=>{const b=$('#gl').getBoundingClientRect();E.ptr.x=e.clientX-b.le
 let wait=null;
 E.nearTool=(x,y)=>{const u=E.held.userData,c=$('#gl'),q=v=>{v.project(E.cam);return[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},a=q(E.held.getWorldPosition(V(0,0,0))),b=q(E.held.localToWorld(V(0,u.H0||4,0))),dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<45};
 E.hold=e=>{const b=$('#gl').getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,p={...E.ptr};if(E.held&&E.nearTool(x,y))return false;E.ptr.x=x;E.ptr.y=y;const m=E.mouse;E.mouse=false;const o=E.near(E.pickAt)||E.held&&E.near(E.zoneAt);E.mouse=m;E.ptr.x=p.x;E.ptr.y=p.y;if(!o&&!E.held)return false;
-  wait={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:o?E.time+.09:E.time+.2,type:e.pointerType,el:e.target};try{$('#gl').setPointerCapture(e.pointerId)}catch{}Snd.wake();return true};
+  wait={id:e.pointerId,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:E.time+(E.trn?.45:o?.09:.2),type:e.pointerType,el:e.target};try{$('#gl').setPointerCapture(e.pointerId)}catch{}Snd.wake();return true};
 E.go=()=>{const w=wait;wait=null;E.down({go:true,isPrimary:true,button:0,pointerId:w.id,pointerType:w.type,clientX:w.x,clientY:w.y,target:w.el})};
 E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;E.glide=0;
   if(e.pointerType!=='mouse'&&!e.go){if(wait&&e.pointerId!==wait.id&&!e.isPrimary){pts.set(wait.id,{x:wait.x,y:wait.y});wait=null}else{wait=null;if(e.isPrimary)pts.clear();if(!pts.size&&E.hold(e))return}}
@@ -99,7 +102,7 @@ E.move=e=>{if(!E.lab||!E.lab.picks)return;
   const p=pts.get(e.pointerId),dx=p?e.clientX-p.x:0,dy=p?e.clientY-p.y:0;if(p){p.x=e.clientX;p.y=e.clientY}if(e.pointerType==='mouse'||!E.held||pts.size<2&&dragObj!=='orbit')setPtr(e);if((E.off.x||E.off.y)&&Math.hypot(E.ptr.x-E.sx,E.ptr.y-E.sy)>12){E.off={x:0,y:0};setPtr(e)} // the finger slides: the tip comes to the finger
   if(pts.size===2){const m=mid();E.zoom(gest.d/m.d);E.slide(m.x-gest.x,m.y-gest.y);let t=m.a-gest.a;t=Math.atan2(Math.sin(t),Math.cos(t));E.orbit(t/.006,0); // two fingers: move, zoom and turn
     gest=m;return}
-  if(p&&dragObj==='orbit'){if(e.pointerType==='mouse')E.orbit(dx,dy);else{const n=performance.now(),d=Math.max(1,n-(E.vt||0));E.dxs=(E.ax_?E.dxs:0)+dx;E.dys=(E.ax_?E.dys:0)+dy;E.ax_=E.ax_&&Math.hypot(E.dxs,E.dys)>30?E.ax_:Math.abs(E.dxs)*1.5>=Math.abs(E.dys)?'x':'y';E.vel=d>80?0:lerp(E.vel||0,dx/d*1000,.4);E.vt=n;E.slide(dx*1.2,E.ax_==='x'?0:dy)}}else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
+  if(p&&dragObj==='orbit'){if(e.pointerType==='mouse')E.orbit(dx,dy);else{const n=performance.now(),d=Math.max(1,n-(E.vt||0));E.dxs=(E.ax_?E.dxs:0)+dx;E.dys=(E.ax_?E.dys:0)+dy;E.ax_=E.ax_&&Math.hypot(E.dxs,E.dys)>30?E.ax_:Math.abs(E.dxs)*1.5>=Math.abs(E.dys)?'x':'y';E.vel=d>80?0:lerp(E.vel||0,dx/d*1000,.4);E.vt=n;E.swp(dx*1.2,E.ax_==='x'?0:dy)}}else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
   if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}};
 /* is the finger over the rack that the tube in the hand came from? A tall tube that still floats over the water bath can hide the rack behind it, so this counts before a grip on the tube */
@@ -122,8 +125,10 @@ E.take=o=>{E.putBack(true);const u=o.userData;u.hp=u.hp||o.position.clone();u.hr
 E.putBack=()=>{const o=E.held;if(!o)return;const u=o.userData;E.held=null;E.press=false;u.inner.position.y=0;E.lab?.root.attach(o);o.position.copy(u.hp);o.rotation.copy(u.hr);$('#drop').hidden=true;$('#gl').style.cursor='grab';E.lab.onDrop?.(o)};
 const plane=new THREE.Plane(V(0,1,0),0);
 E.tick=dt=>{E.time+=dt;const L=E.lab;if(wait&&E.time>wait.t)E.go();
-  if(E.glide&&L?.picks){E.slide(E.glide*dt*1.2,0);E.glide*=Math.exp(-dt*7);if(Math.abs(E.glide)<25)E.glide=0} // the bench keeps moving a little after a quick swipe
-  const k=1-Math.exp(-dt*5);E.cur.pos.lerp(E.v.pos,k);E.cur.look.lerp(E.v.look,k);E.cam.position.copy(E.cur.pos);E.cam.lookAt(E.cur.look);
+  if(E.glide&&L?.picks){E.swp(E.glide*dt*1.2,0);E.glide*=Math.exp(-dt*7);if(Math.abs(E.glide)<25)E.glide=0} // the bench keeps moving a little after a quick swipe
+  const k=1-Math.exp(-dt*5);{ // the camera goes around the bench, never through it
+    const c=E.cur,A=new THREE.Spherical().setFromVector3(c.pos.clone().sub(c.look)),B=new THREE.Spherical().setFromVector3(E.v.pos.clone().sub(E.v.look)),t=B.theta-A.theta;A.theta+=Math.atan2(Math.sin(t),Math.cos(t))*k;A.phi=lerp(A.phi,B.phi,k);A.radius=lerp(A.radius,B.radius,k);c.look.lerp(E.v.look,k);c.pos.setFromSpherical(A).add(c.look)}
+  E.cam.position.copy(E.cur.pos);E.cam.lookAt(E.cur.look);
   const c=E.cl;// with a mouse: stay close while the tool is over a well or tube, go back when it leaves
   if(c&&E.held&&E.mouse&&E.time<c.t){const z=E.prev?.z.id;if(z&&(L?.wells?.[z]||L?.tubes?.[z]))c.t=Math.max(c.t,E.time+.35);else c.t=Math.min(c.t,E.time+.3)}const on=c&&!calm&&E.mouse&&E.time<c.t&&E.held;E.ck=(E.ck||0)+((on?1:0)-(E.ck||0))*(1-Math.exp(-dt*(on?2.6:2.2)));if(c&&E.ck>.002){E.cp=E.cp&&E.ck>.02?E.cp.lerp(c.p,1-Math.exp(-dt*6)):c.p.clone();const q=E.cam.position.distanceTo(E.cp),f=clamp(c.d/q,.55,1);E.cam.position.sub(E.cp).multiplyScalar(lerp(1,f,E.ck)).add(E.cp)}
   E.cam.updateMatrixWorld();
