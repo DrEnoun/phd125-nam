@@ -2,8 +2,8 @@
    Keep the quotes and commas as they are. After a change, press "Start again with a new set of samples" once. */
 const SETUP={
  app:'Organic Chemistry Practical Simulator',
- // The practicals on the home page, in this order. Remove one to hide it. Choose from: groups, enzyme
- practicals:['groups','enzyme'],
+ // The practicals on the home page, in this order. Remove one to hide it. Choose from: groups, enzyme, tlc
+ practicals:['groups','enzyme','tlc'],
 
  // ---- Functional group tests ----
  name:'Functional groups',   // short name, for the buttons at the top of the home page
@@ -27,5 +27,19 @@ const SETUP={
   course:'Organic Chemistry · Enzyme activity',
   title:'Enzyme activity: how temperature and pH change the work of amylase',
   intro:'Amylase cuts starch into maltose. Change the temperature, then the pH, and find out where the enzyme works best.'
+ },
+
+ // ---- TLC ----
+ tlc:{
+  name:'TLC',
+  course:'Organic Chemistry · Thin layer chromatography',
+  title:'Thin layer chromatography (TLC): painkillers in an unknown tablet',
+  intro:'You get one unknown tablet. Spot it beside three known painkillers, run the plate, and find out what is inside.',
+  // The known samples on the plate, in this order. Choose from: aspirin, ibuprofen, caffeine, acetaminophen, naproxen
+  standards:['aspirin','ibuprofen','caffeine'],
+  // Each student gets one of these tablets. Use only names from the standards above. Students never see this list.
+  tablets:[['aspirin','caffeine'],['ibuprofen','caffeine'],['aspirin'],['ibuprofen']],
+  // How far each compound moves, compared with the solvent. Change these numbers to match your own plates
+  rf:{aspirin:.70,ibuprofen:.86,caffeine:.16,acetaminophen:.46,naproxen:.79}
  }
 };
