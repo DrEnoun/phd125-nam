@@ -3,7 +3,15 @@
 const SETUP={
  app:'Organic Chemistry Practical Simulator',
  // The practicals on the home page, in this order. Remove one to hide it. Choose from: groups, enzyme, tlc
- practicals:['groups','enzyme','tlc'],
+ practicals:['models','groups','enzyme','tlc'],
+
+ // ---- Molecular models ----
+ models:{
+  name:'Molecular models',
+  course:'Organic Chemistry · Molecular models',
+  title:'Molecular modeling of organic compounds',
+  intro:'Build molecules with a ball and stick kit. Turn the bonds, swap the groups, and find out which models are isomers and which are only a different shape.'
+ },
 
  // ---- Functional group tests ----
  name:'Functional groups',   // short name, for the buttons at the top of the home page
