@@ -5,6 +5,16 @@ const SETUP={
  // The practicals on the home page, in this order. Remove one to hide it. Choose from: groups, enzyme, tlc
  practicals:['models','groups','enzyme','tlc'],
 
+ // ---- The landing page: one slide for each practical, and a cover ----
+ // img: a picture in the img folder. bg: the color behind it. d: one sentence. s: up to three short steps
+ slides:{
+  cover:{img:'cover.webp',w:1536,h:1024,bg:'#eadffd',d:'Pick up the tools and do the work with your own hands. Your technique decides your result.'},
+  models:{img:'models.webp',bg:'#e8cafd',t:'Molecular models',d:'Molecules are not flat. Build them and see their real shapes.',s:['Join the balls with pegs','Turn the bonds','Find the isomers']},
+  groups:{img:'groups.webp',bg:'#fed4c4',t:'Functional group tests',d:'Six samples have no names. Can you find out what they are?',s:['Do six simple tests','Record every color change','Name the group in each sample']},
+  enzyme:{img:'enzyme.webp',bg:'#b4e6fd',t:'Enzyme activity',d:'Amylase cuts starch into sugar. When does it work best?',s:['Change the temperature','Change the pH','Compare the colors']},
+  tlc:{img:'tlc.webp',bg:'#c6fbdc',t:'Thin layer chromatography',d:'Which painkillers are inside this tablet? The spots will tell you.',s:['Spot and run the plate','Look under UV light','Calculate the Rf values']}
+ },
+
  // ---- Molecular models ----
  models:{
   name:'Molecular models',
