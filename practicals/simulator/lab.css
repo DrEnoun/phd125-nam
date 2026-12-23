@@ -120,3 +120,4 @@ body{font-weight:500}h1,h2,h3{font-weight:900;line-height:1.12}
 @media(max-width:380px){#stage:has(#drop:not([hidden])) #shk{bottom:112px!important}}
 @media(max-height:520px) and (orientation:landscape){#app:not(.home),#app.work:not(.home){grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(220px,34vw,300px)}#panel{border-left:1px solid var(--line);border-top:0;padding:10px 12px 16px;font-size:15px}#now{grid-template-columns:36px 1fr;padding:9px 10px}#now .n{width:36px;height:36px;font-size:16px}#now>b{font-size:16px}}
 @media(max-height:520px) and (orientation:landscape){#pad{top:4px;right:4px}#logo{display:none}#hud{top:46px}}
+#cam,#cam *{touch-action:none}
