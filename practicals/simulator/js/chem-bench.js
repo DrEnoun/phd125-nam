@@ -1,5 +1,7 @@
 /* The shared chemistry bench. A lab file calls Bench(L) and then adds only what it needs. */
 const Labs={};
+const forget=ids=>{const b=store.get('best',{});for(const k of ids)delete b[k];store.set('best',b)};
+const BOOKS=[]; // the notebooks that keep a student's results, one for each practical
 const Bench=L=>{
  Object.assign(L,{tubes:{},wells:{},drops:[],flags:{},obs:{},first:{},reag:{},vials:{},dropsBad:0});
  L.wetTools=['drop',...Object.keys(REAGENT)];const allow=k=>L.wetTools.includes(k)||L.wetTools.push(k);
@@ -35,7 +37,7 @@ const Bench=L=>{
  const fall=(from,to,c)=>{const l=liquid('z');l.setState(C3(c),C3(c),0,0,0,c===COLOR.clear?.35:.9);l.depthTest=true;const m=mesh(new THREE.SphereGeometry(.19,16,12),l,from.x,from.y-.15,from.z,false);m.scale.y=1.2;m.renderOrder=2;L.root.add(m);L.drops.push({m,to,v:4})};
  const stream=(from,to,c,wide=.075)=>{if(!L.st){L.st=cyl(1,1,mat('#fff',.05,0,{transparent:true,opacity:.6,depthWrite:false,envMapIntensity:1.6}),0,0,0);L.st.renderOrder=2;L.root.add(L.st)}const h=Math.max(.1,from.y-to.y);L.st.visible=true;L.st.scale.set(wide,h,wide);L.st.position.set(from.x,from.y-h/2,from.z);L.st.material.color.set(c);L.stT=.08};
  L.stream=stream;
- const show=(n,v)=>v<.52?`${Math.round(v/DROP)} ${Math.round(v/DROP)===1?'drop':'drops'}`:`${v.toFixed(1)} cm³`;
+ const show=(n,v)=>v<.52?`${Math.round(v/DROP)} ${Math.round(v/DROP)===1?'drop':'drops'}`:`${v.toFixed(1)} ${L.unit||'cm³'}`;
  L.amount=(id,k)=>vessel(id).m.amt(k);
  const contents=(ves,src)=>{const v=src.key==='sample'?ves.m.org():ves.m.amt(src.key);UI.hud('amt',`${ves.name}: ${src.name.toLowerCase()} <b>${show(0,v)}</b>`)};
  const give=(ves,src,v)=>{ves.m.add(src.c,v);src.use?.(v);const t=ves.m.kind==='well'?.62:7;if(ves.m.vol()>t&&ves.m.kind==='well'){const k=Object.keys(L.wells),i=k.indexOf(ves.id),nb=L.wells[k[i+1]]||L.wells[k[i-1]];if(nb&&nb!==ves){const f={};for(const q in ves.m.a)f[q]=ves.m.a[q]/ves.m.vol();nb.m.add(f,v)}L.flag('flood','Too full! The liquid runs into the next well and mixes. Use only the drops in the manual.')}L.onGive?.(ves,src,v)};
@@ -93,11 +95,11 @@ const Bench=L=>{
  L.epoch=0;const prim=v=>v===null||['number','string','boolean','undefined'].includes(typeof v),flat=v=>!!v&&typeof v==='object'&&(Array.isArray(v)||Object.getPrototypeOf(v)===Object.prototype)&&Object.values(v).every(prim),skip=['epoch','S','drops','tubes','wells','reag','vials','wetTools','zones','picks','steps','snaps','start','d'],refs=['last','lastV'];
  const cp=v=>Array.isArray(v)?[...v]:flat(v)?{...v}:v;
  L.snap=()=>{const p={};for(const k in L)if(!skip.includes(k)&&(prim(L[k])||flat(L[k])||refs.includes(k)))p[k]=refs.includes(k)?L[k]:cp(L[k]);
-  return{p,book:JSON.stringify(P2.s),picks:[...L.picks],gog:L.gog?.visible,rack:L.rackG?.visible,used:L.usedB?.children.length,vials:Object.values(L.vials).map(v=>v.b.visible),baths:L.baths?.map(b=>[b.hot,b.cold]),
+  return{p,book:JSON.stringify(BOOKS.map(b=>b.s||null)),picks:[...L.picks],gog:L.gog?.visible,rack:L.rackG?.visible,used:L.usedB?.children.length,vials:Object.values(L.vials).map(v=>v.b.visible),baths:L.baths?.map(b=>[b.hot,b.cold]),
    ves:L.all().map(v=>({v,m:{...v.m,a:{...v.m.a}},got:v.got&&{...v.got},out:v.out,where:v.where,bung:v.bung,was:v.wasBung,at:v.g&&(E.held===v.g?v.g.userData.hp:v.g.position).clone(),vis:v.g?.visible})),
    bungs:L.bungs&&Object.values(L.bungs).map(b=>[b,b.parent,b.position.clone(),b.visible])}};
  L.unsnap=s=>{L.epoch++;for(const k in L)if(!skip.includes(k)&&!(k in s.p)&&(prim(L[k])||flat(L[k])||refs.includes(k)))delete L[k];for(const k in s.p)L[k]=refs.includes(k)?s.p[k]:cp(s.p[k]);
-  P2.s=JSON.parse(s.book);P2.save();L.picks=[...s.picks];if(L.gog)L.gog.visible=s.gog;if(L.rackG)L.rackG.visible=s.rack;Object.values(L.vials).forEach((v,i)=>v.b.visible=s.vials[i]);L.baths?.forEach((b,i)=>{[b.hot,b.cold]=s.baths[i]});
+  JSON.parse(s.book).forEach((v,i)=>{if(v){BOOKS[i].s=v;BOOKS[i].save()}});L.picks=[...s.picks];if(L.gog)L.gog.visible=s.gog;if(L.rackG)L.rackG.visible=s.rack;Object.values(L.vials).forEach((v,i)=>v.b.visible=s.vials[i]);L.baths?.forEach((b,i)=>{[b.hot,b.cold]=s.baths[i]});
   if(L.usedB)while(L.usedB.children.length>s.used)L.usedB.remove(L.usedB.children[L.usedB.children.length-1]);
   for(const q of s.ves){const v=q.v;for(const k in v.m)if(!(k in q.m))delete v.m[k];Object.assign(v.m,q.m,{a:{...q.m.a}});Object.assign(v,{got:q.got&&{...q.got},out:q.out,where:q.where,wasBung:q.was,rock:0,rocking:0,back:0,tip:false});if(v.g){v.bung=q.bung;v.g.visible=q.vis;v.g.position.copy(q.at);v.g.userData.hp=q.at.clone()}}
   s.bungs?.forEach(([b,p,at,vis])=>{p.add(b);b.position.copy(at);b.visible=vis});

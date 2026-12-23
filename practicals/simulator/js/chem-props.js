@@ -45,5 +45,14 @@ const P={
   for(const s of[-1,1]){const n=cyl(.68,.6,d,s*3.1,1.25,4.5,.72);n.rotation.x=Math.PI/2;n.add(box(.08,.04,.48,mat('#eee',.5),0,.31,-.3,.01));g.add(n);k=n}
   let last;g.userData={k,lcd(s,ok){if(s===last)return;last=s;cx.fillStyle='#000';cx.fillRect(0,0,800,360);cx.fillStyle=ok?'#ffb168':'#ffd9b8';cx.font=`700 170px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s,400,150);cx.fillStyle='#e8e8e8';cx.font=`400 62px ${FONT}`;cx.fillText('hot plate',400,295);t.needsUpdate=true}};return g},
  /* jug or kettle for the two water baths, held tipped */
- jug(name,color,band){const m=white();m.side=THREE.DoubleSide;const g=grp(blob(2),lathe(soft([[0,.05],[1.95,.05],[2.05,.3],[1.85,6],[2.0,6.4],[1.8,6.3],[1.75,5.9],[1.85,.5],[0,.4]],.14),m),mesh(new THREE.TorusGeometry(1.55,.26,14,28,Math.PI),black(),-1.8,3.3,0));g.children[2].rotation.z=Math.PI/2;g.add(wrap(2.06,2.5,3,2,blabel({band,big:name.split('\n')},900,560)));return g}
+ jug(name,color,band){const m=white();m.side=THREE.DoubleSide;const g=grp(blob(2),lathe(soft([[0,.05],[1.95,.05],[2.05,.3],[1.85,6],[2.0,6.4],[1.8,6.3],[1.75,5.9],[1.85,.5],[0,.4]],.14),m),mesh(new THREE.TorusGeometry(1.55,.26,14,28,Math.PI),black(),-1.8,3.3,0));g.children[2].rotation.z=Math.PI/2;g.add(wrap(2.06,2.5,3,2,blabel({band,big:name.split('\n')},900,560)));return g},
+ /* water bath with a thermostat. The front shows the temperature */
+ wbath(w=6.6,d=5.6,h=6.4){let t,cx;const b=coat('#dfe2e4',.32,.35),k=black(),sc=new THREE.MeshBasicMaterial({map:t=tex(640,256,c=>{cx=c}),toneMapped:false}),W=liquid('z');W.setState(C3('#bfe0ea'),C3('#bfe0ea'),0,.06,.06,.45);
+  const g=grp(blob(w/2,d/2),box(w,1.9,d,b,0,.95,0,.2),box(.4,h-1.4,d,b,-w/2+.2,1.4+(h-1.4)/2,0,.12),box(.4,h-1.4,d,b,w/2-.2,1.4+(h-1.4)/2,0,.12),box(w,h-1.4,.4,b,0,1.4+(h-1.4)/2,-d/2+.2,.12),box(w,h-1.4,.4,b,0,1.4+(h-1.4)/2,d/2-.2,.12),box(w-.9,.12,d-.9,mat('#8d9599',.4,.6),0,1.95,0,.02),box(3.7,1.7,.16,k,0,2.6,d/2+.04,.05),mesh(new THREE.PlaneGeometry(3.4,1.36),sc,0,2.6,d/2+.14,false));
+  const wt=mesh(new THREE.BoxGeometry(w-.82,h-3,d-.82),W,0,2+(h-3)/2,0,false);wt.renderOrder=0;W.userData.u.top.value=h-3;g.add(wt);
+  let last;g.userData={lcd(s,sub='water bath'){if(s===last)return;last=s;cx.fillStyle='#000';cx.fillRect(0,0,640,256);cx.fillStyle='#ffb168';cx.font=`700 132px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(s,320,100);cx.fillStyle='#e8e8e8';cx.font=`400 52px ${FONT}`;cx.fillText(sub,320,212);t.needsUpdate=true}};return g},
+ /* beaker full of ice and water */
+ ice(r=3.3,h=6.6){const g=P.beaker(r,h);g.userData.set(.62);const m=new THREE.MeshPhysicalMaterial({color:'#e9f6fb',roughness:.12,transparent:true,opacity:.62,envMapIntensity:1.5,depthWrite:false});
+  for(let i=0;i<26;i++){const a=i*2.4,q=(i%5?.55+.42*((i*7)%5)/5:.2)*(r-.95),s=1.05+((i*13)%7)/14,b=mesh(rgeo(s,s*.9,s,.16,2),m,Math.cos(a)*q,1.1+(i%4)*1.25,Math.sin(a)*q,false);b.rotation.set(i,i*1.7,i*.6);b.renderOrder=1;g.add(b)}
+  const w=wrap(r+.03,1.7,2.3,1.5,label('ICE',3,1.7,'#f7f6f2','#1f6fb0',.6));w.renderOrder=6;g.add(w);return g}
 };

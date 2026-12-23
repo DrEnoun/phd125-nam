@@ -170,13 +170,13 @@ for(const k of['tone','hiss']){const f=Snd[k];Snd[k]=function(...a){try{return f
 /* guide panel */
 const UI={step:null,
   /* amounts and reagent names in green, as in the video */
-  mark:t=>t.replace(/(\d[\d.–]*(?: to \d+)? ?(?:drops?|cm³|minutes|°C|°C each)|a drop|a few drops|acidified potassium dichromate|Brady's reagent|sodium hydrogen carbonate|silver nitrate|sodium hydroxide|ammonia|ethanol|bromine water|water baths?|bung|goggles)/gi,'<em>$1</em>'),
+  mark:t=>t.replace(/(\d[\d.–]*(?: to \d+)? ?(?:drops?|cm³|mL|minutes|°C|°C each)|a drop|a few drops|acidified potassium dichromate|Brady's reagent|sodium hydrogen carbonate|silver nitrate|sodium hydroxide|ammonia|ethanol|bromine water|amylase solution|starch solution|Benedict's reagent|acidic solution|neutral solution|alkaline solution|ice bath|developing solvent|TLC plate|pencil|water baths?|bung|goggles)/gi,'<em>$1</em>'),
   toast(t,k=''){const e=$('#toast');e.textContent=t;e.className='show '+k;clearTimeout(UI.tt);UI.tt=setTimeout(()=>e.className='',2600+t.length*35);if(k==='bad')Snd.bad();if(k==='good')Snd.good()},
   hud(id,html){let e=document.getElementById('h-'+id);if(html==null){e?.remove();return}if(!e){e=document.createElement('div');e.id='h-'+id;$('#hud').append(e)}if(e.innerHTML!==html)e.innerHTML=html},
   open(lab){UI.lab=lab;UI.step=null;UI.reported=false;
     $('#panel').innerHTML=`<div class="top"><button class="btn" id="back">‹ All labs</button><button class="btn" id="again">Restart test</button><button class="btn" id="snd">Sound ${Snd.on?'on':'off'}</button></div>
     <div class="bar"><i id="prog"></i></div><div id="now"></div><div id="ctl"></div><div id="redos"></div><div id="rep"></div><details><summary class="btn" style="margin-top:14px;padding-top:9px">All steps</summary><ol id="steps">${lab.steps.map(s=>`<li>${s.t}</li>`).join('')}</ol></details>`;
-    const nt=SETUP.tests.indexOf(lab.id);$('#course').textContent=SETUP.course||'';$('#pill i').textContent=nt<0?'':`Test ${nt+1} of ${SETUP.tests.length}`;$('#pill b').textContent=lab.title;
+    const nt=SETUP.tests.indexOf(lab.id);$('#course').textContent=lab.course||SETUP.course||'';$('#pill i').textContent=lab.tag?lab.tag:nt<0?'':`Test ${nt+1} of ${SETUP.tests.length}`;$('#pill b').textContent=lab.title;
     $('#back').onclick=()=>App.home();$('#again').onclick=()=>App.open(lab.id);$('#snd').onclick=e=>{Snd.on=!Snd.on;store.set('sound',Snd.on);e.target.textContent='Sound '+(Snd.on?'on':'off')};UI.check()},
   check(){const L=UI.lab;if(!L||E.lab!==L)return;let i=L.steps.findIndex(s=>!(s.ok=s.ok||!!s.done()));if(i<0)i=L.steps.length;const s=L.steps[i]||null;UI.shk(s);UI.pad(L.pad?.());
     if(s===UI.step&&UI.i===i)return;if(L.snap&&s){L.snaps=(L.snaps||[]).slice(0,i);L.snaps[i]=L.snap()}const first=UI.i===undefined||UI.step===null;UI.step=s;UI.i=i;if(!first)Snd.good();
@@ -195,6 +195,6 @@ const UI={step:null,
   btn(el,t,f){const b=document.createElement('button');b.className='go';b.textContent=t;b.onclick=f;el.append(b);return b},
   report(L){if(UI.reported)return;UI.reported=true;const r=L.report(),s=r.filter(x=>x[0]).length;const best=store.get('best',{});best[L.id]=Math.max(best[L.id]||0,Math.round(s/r.length*100));store.set('best',best);
     const e=$('#rep');e.innerHTML=`<h2 style="margin-top:14px">${s} of ${r.length} done well</h2><ul class="rep">${r.map(([ok,t,d])=>`<li class="${ok?'y':'n'}">${t}${d?`<small>${d}</small>`:''}</li>`).join('')}</ul><label for="who">Your name or student ID, for the report</label><input type="text" id="who" autocomplete="off">`;$('#who').value=store.get('who','');$('#who').oninput=ev=>store.set('who',ev.target.value);
-    UI.btn(e,'Copy my lab report',async ev=>{const t=`${L.title}\n${SETUP.title} (${SETUP.app})\nStudent: ${$('#who').value||'-'}\nDate: ${new Date().toLocaleString()}\nScore: ${s}/${r.length}\n`+r.map(([ok,a,d])=>`${ok?'[OK]':'[Improve]'} ${a}${d?' - '+d:''}`).join('\n')+(L.extra?.()||'');try{await navigator.clipboard.writeText(t);ev.target.textContent='Copied. Paste it to your lecturer.'}catch{ev.target.textContent='Copy was blocked. Take a screenshot instead.'}});
-    UI.btn(e,L.again||'Repeat this test',()=>App.open(L.id));UI.btn(e,'Go to the next test',()=>App.home());$('#panel').scrollTop=0}
+    UI.btn(e,'Copy my lab report',async ev=>{const t=`${L.title}\n${L.unitTitle||SETUP.title} (${SETUP.app})\nStudent: ${$('#who').value||'-'}\nDate: ${new Date().toLocaleString()}\nScore: ${s}/${r.length}\n`+r.map(([ok,a,d])=>`${ok?'[OK]':'[Improve]'} ${a}${d?' - '+d:''}`).join('\n')+(L.extra?.()||'');try{await navigator.clipboard.writeText(t);ev.target.textContent='Copied. Paste it to your lecturer.'}catch{ev.target.textContent='Copy was blocked. Take a screenshot instead.'}});
+    UI.btn(e,L.again||'Repeat this test',()=>App.open(L.id));UI.btn(e,L.next?'Go to the next part':'Go to the next test',()=>L.next?App.open(L.next):App.home());$('#panel').scrollTop=0}
 };

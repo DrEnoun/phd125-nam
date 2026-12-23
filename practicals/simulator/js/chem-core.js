@@ -11,13 +11,24 @@ const REAGENT={ // b: the label on the bottle. Strengths and hazard words come f
  nh3:{n:'Ammonia solution',c:'#eef3f4',b:{w:'WARNING',big:['AMMONIA'],small:['1.00 mol dm⁻³','irritant']}},
  bic:{n:'Sodium hydrogen carbonate',c:'#eef3f4',b:{band:'#2f6fb0',big:['SODIUM','HYDROGEN','CARBONATE'],small:['0.4 mol dm⁻³']}},
  etoh:{n:'Ethanol',c:'#eef3f4',b:{w:'DANGER',big:['ETHANOL'],small:['flammable']}},
- brw:{n:'Bromine water',c:'#e78927',amber:1,b:{w:'DANGER',big:['BROMINE','WATER'],small:['corrosive, irritant']}}};
+ brw:{n:'Bromine water',c:'#e78927',amber:1,b:{w:'DANGER',big:['BROMINE','WATER'],small:['corrosive, irritant']}},
+ /* enzyme practical */
+ amy:{n:'Amylase solution',c:'#f1efe2',b:{band:'#2f6fb0',big:['α-AMYLASE'],small:['standardized enzyme','solution']}},
+ starch:{n:'Starch solution',c:'#e6e9e6',b:{band:'#6b7280',big:['STARCH'],small:['2%']}},
+ hcl:{n:'Acidic solution',c:'#eef3f4',b:{band:'#c2410c',big:['ACIDIC'],small:['hydrochloric acid','0.1 M']}},
+ buf:{n:'Neutral solution',c:'#eef3f4',b:{band:'#4a8512',big:['NEUTRAL'],small:['buffer, pH 7.0']}},
+ alk:{n:'Alkaline solution',c:'#eef3f4',b:{band:'#6d28d9',big:['ALKALINE'],small:['sodium hydroxide','0.1 M']}},
+ bene:{n:"Benedict's reagent",c:'#2583d8',b:{band:'#1f6fb0',big:["BENEDICT'S",'REAGENT'],small:['copper(II) sulfate']}}};
 /* All result colors are in this one table, so they are easy to check and change. They are the colors of the 3D video. */
-const COLOR={clear:'#eef3f4',dichromate:'#ff9b00',chromiumIII:'#2c8459',brady:'#ffc530',bradyPpt:'#e77c21',silverOxide:'#654830',silverBlack:'#2a2829',mirror:'#f4f4f2',silverBromide:'#f1e7c5',bromine:'#ed9519'};
+const COLOR={clear:'#eef3f4',dichromate:'#ff9b00',chromiumIII:'#2c8459',brady:'#ffc530',bradyPpt:'#e77c21',silverOxide:'#654830',silverBlack:'#2a2829',mirror:'#f4f4f2',silverBromide:'#f1e7c5',bromine:'#ed9519',starch:'#dfe5e4',
+ benedict:[[0,'#2583d8'],[.14,'#2f9aa8'],[.3,'#5aa04a'],[.52,'#d8b52c'],[.76,'#dd7a24'],[1,'#b23a22']]}; // Benedict's reagent, from no sugar to much sugar
+/* how well amylase works at a temperature (°C) and with an added solution. 1 is the best */
+const AMYLASE={temp:T=>T<8?.008:T<45?clamp((T-4)/33)**1.4:T<60?clamp((60-T)/15):.03,hcl:.005,alk:.07};
+const stops=(a,x)=>{let i=1;while(i<a.length-1&&x>a[i][0])i++;const p=a[i-1],q=a[i];return'#'+mixC(p[1],q[1],(x-p[0])/(q[0]-p[0])).getHexString()};
 const C3=h=>new THREE.Color(h),mixC=(a,b,t)=>C3(a).lerp(C3(b),clamp(t));
 
 class Mix{
- constructor(kind){Object.assign(this,{kind,a:{},green:0,dn:0,fizz:0,fizzed:false,br:0,nhm:0,mirror:0,black:0,pot:0,agbr:0,bromine:0,warm:0,shook:0,T:25,dirty:false})}
+ constructor(kind){Object.assign(this,{kind,a:{},green:0,dn:0,fizz:0,fizzed:false,br:0,nhm:0,mirror:0,black:0,pot:0,agbr:0,bromine:0,warm:0,mal:0,den:0,red:0,shook:0,T:25,dirty:false})}
  vol(){let t=0;for(const k in this.a)t+=this.a[k];return t}
  amt(k){return this.a[k]||0}
  org(){return Object.keys(SAMPLE).reduce((t,k)=>t+this.amt(k),0)}
@@ -38,9 +49,13 @@ class Mix{
   if(min&&ready&&this.T>=50){const ald=m('aldehyde')>.03,hot=this.T>80||this.burnt,ex=clamp((m('nh3')-this.need-.2)/.3),r=min/(this.T>=58?11:30)/(1+ex*6);this.pot=Math.min(1,this.pot+r);if(ald&&(hot||this.dirty)){this.black=Math.min(1,this.black+r);this.mirror=Math.min(.22,this.mirror+r*.3)}else if(ald)this.mirror=Math.min(1,this.mirror+r)}
   if(min&&m('halo')>.01&&this.T>50)this.warm=Math.min(1,this.warm+min/5);
   if(m('agno')>.1&&m('halo')>.01&&!m('nh3'))go('agbr',clamp(m('halo')/.1),this.warm>.75?3:this.warm>.3?18:150);
+  if(m('amy')>.1&&m('starch')>.1){if(min){const w=AMYLASE.temp(this.T)*(m('hcl')>.2?AMYLASE.hcl:1)*(m('alk')>.2?AMYLASE.alk:1);this.mal+=(1-this.mal)*(1-Math.exp(-min*w*(1-this.den)/2.6));if(this.T>58)this.den=Math.min(1,this.den+min/2)} // starch turns into maltose. Above about 58 °C the enzyme loses its shape
+   if(m('bene')>.3&&this.T>85)go('red',this.mal,1.7)}
   if(m('brw')>.02&&m('alkene')>.008)go('bromine',0,this.shook>=4?1.3:90)}
  look(){ // color a turns into color b as p goes from 0 to 1. ka, kb: how cloudy. d: how dense
   const v=Math.max(.01,this.vol()),m=this.amt.bind(this),K=COLOR,r=(a,b=a,p=0,ka=0,kb=0,d=.42,ppt=null)=>({a,b,p:clamp(p),ka,kb,d,ppt,v});
+  if(m('bene')>.02){const c=stops(K.benedict,this.red),k=clamp(.12+this.red*1.1,0,.92);return r(c,c,0,k,k,.62,this.red>.3?[c,this.red]:null)}
+  if(m('amy')||m('starch'))return r(K.starch,K.starch,0,m('starch')?.16:0,.16,m('starch')?.22:.1);
   if(m('dich'))return r(K.dichromate,K.chromiumIII,this.green,0,0,clamp(.4+m('dich')*3));
   if(m('brady'))return r(K.brady,K.bradyPpt,this.dn,0,1,.6,this.dn>.03?[K.bradyPpt,this.dn]:null);
   if(m('brw'))return r(K.bromine,K.clear,1-this.bromine,0,0,.12+.7*this.bromine);
