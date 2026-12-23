@@ -6,8 +6,7 @@ Labs.aldehyde=()=>{const bench={pos:[0,16,29],look:[0,4.2,0],w:29},L=P2Bench(Ben
  L.build=()=>{L.bath={T:25,set:25};L.min=0;
   L.addReagent('agno',-13);L.addReagent('naoh',-9.5);L.addReagent('nh3',-6);
   L.addSamples(7,-2.4,3.05);
-  L.dirt=rnd()<.5?0:1;
-  L.addRack([{id:'t1',name:'Tube 1',label:'1'},{id:'t2',name:'Tube 2',label:'2'}].map((o,i)=>({...o,dirty:i===L.dirt,tool:'Tube '+(i+1)})),-3.4,2.6,-.35);homes(L);
+  L.addRack([{id:'t1',name:'Tube 1',label:'1'},{id:'t2',name:'Tube 2',label:'2'}].map((o,i)=>({...o,tool:'Tube '+(i+1)})),-3.4,2.6,-.35);homes(L);
   L.addDroppers(5.7,1.2,8.7,7.2);
   // from the sample step on, a tube that came from the water bath goes back to the water bath
   const od=L.onDrop,ot=L.onTakeX;L.onTakeX=o=>{const t=L.tubes[o.userData.pick],b=t?.where==='bath'&&UI.i>=5&&UI.i<=7&&o.position&&o.userData.hp.clone();ot(o);if(b){o.userData.hp=b;t.back=1}};L.onDrop=o=>{od(o);const t=L.tubes[o.userData.pick];if(t?.back){t.back=0;t.where='bath'}};
@@ -15,7 +14,7 @@ Labs.aldehyde=()=>{const bench={pos:[0,16,29],look:[0,4.2,0],w:29},L=P2Bench(Ben
   L.steam=[...Array(7)].map((_,i)=>{const m=mesh(new THREE.SphereGeometry(.5,10,8),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:0,depthWrite:false}),12.5,10,-.5,false);m.userData.o=i/7;L.root.add(m);return m});
   L.addWaste(21,0,-21.5,2);L.ready();E.zone(L,'bath',new THREE.CylinderGeometry(3.6,3.6,11),[12.5,8,-.5],{center:V(12.5,11.5,-.5),for:['t1','t2']});
   L.T=()=>{const c=Object.values(L.tubes).filter(t=>t.m.amt('agno')>.2);return c.includes(L.lastV)?L.lastV:c[0]}; // the tube the student is working with
-  const T0=L.T;L.T=()=>T0()||L.last||L.tubes[L.dirt?'t1':'t2'];
+  const T0=L.T;L.T=()=>T0()||L.last||L.tubes.t1;
   const T=()=>L.T(),g=k=>T().m.amt(k),inBath=()=>T().where==='bath';
   L.useTube=(t,z,v,press,dt,was)=>{if(z!=='bath'||!press||was)return false;t.back=0;putTube(L,t,[13.1,3,-.2],'bath');return true};
   // the hot plate knob: tap the hot plate, or use minus and plus on the picture
@@ -24,9 +23,9 @@ Labs.aldehyde=()=>{const bench={pos:[0,16,29],look:[0,4.2,0],w:29},L=P2Bench(Ben
   L.pad=()=>UI.i>=4&&UI.i<=7?{html:`Hot plate <b>${L.bath.set===25?'Off':L.bath.set+' °C'}</b><small>Water ${L.bath.T.toFixed(0)} °C</small>`,down:()=>turn(-1),up:()=>turn(1)}:null;
   const heatAt=()=>L.bath.set<60?{p:V(12.5,1.6,4),t:'Tap to heat'}:L.bath.set>70?{p:V(12.5,1.6,4),t:'Too hot. Tap −'}:null;
   const toBath=()=>inBath()?null:E.held===T().g?{p:V(12.5,13.5,-.5),t:'Water bath'}:L.A(T().g,'Pick up tube',10)();
-  L.spoil=()=>{const m=T().m;return T().isDirty?'The tube was dirty. Silver sticks only to very clean glass.':L.maxT>80?'The bath was too hot. Silver came out as a black powder.':L.brownLeft?'Some brown solid was still there. Add ammonia until it just dissolves.':L.cold?'The bath was too cool, so the reaction was too slow.':L.fin?.pot<.75?'You used too much ammonia. It holds the silver too tightly.':null};
+  L.spoil=()=>{const m=T().m;return L.maxT>80?'The bath was too hot. Silver came out as a black powder.':L.brownLeft?'Some brown solid was still there. Add ammonia until it just dissolves.':L.cold?'The bath was too cool, so the reaction was too slow.':L.fin?.pot<.75?'You used too much ammonia. It holds the silver too tightly.':null};
   L.steps=[L.stepGoggles(),
-   {t:"Add 2.5 cm³ of silver nitrate to a clean, dry tube",how:'Look at the two tubes and choose the clean one. Pick up the silver nitrate, move over the tube, then <b>press and hold</b>. Stop at 2.5 cm³.',why:'Silver nitrate stains skin and clothes black. A silver mirror forms well only on very clean glass, like tape that sticks only to a clean wall.',view:rackV,at:()=>L.hand('agno')?null:L.A(L.reag.agno,'Pick up',7.4)(),done:()=>g('agno')>=2.3&&!E.press},
+   {t:"Add 2.5 cm³ of silver nitrate to a clean, dry tube",how:'Both tubes are clean and dry. Use one and keep the other as a spare. Pick up the silver nitrate, move over the tube, then <b>press and hold</b>. Stop at 2.5 cm³.',why:'Silver nitrate stains skin and clothes black. A silver mirror forms well only on very clean glass, like tape that sticks only to a clean wall.',view:rackV,at:()=>L.hand('agno')?L.over(T().id)():L.A(L.reag.agno,'Pick up',7.4)(),done:()=>g('agno')>=2.3&&!E.press},
    {t:'Add 1 drop of sodium hydroxide',how:'Press one time over the same tube.',why:'Brown silver oxide forms. You see it as a brown solid.',view:rackV,at:()=>L.hand('naoh')?L.over(T().id,'1 drop')():L.A(L.reag.naoh,'Pick up',7.4)(),done:()=>g('naoh')>=DROP-1e-6&&!E.press},
    {t:'Add ammonia drop by drop until the solid just dissolves',how:'Add 1 or 2 drops. Then tap <b>Swirl the tube</b> on the picture. Look at the brown solid. Repeat, and stop as soon as the liquid is clear.',why:"Ammonia wraps around the silver and keeps it dissolved. This clear liquid is Tollens' reagent. Too much ammonia makes the test weak.",view:rackV,shake:{t:'Swirl the tube',f:()=>L.rockTube(T(),3)},at:()=>L.hand('nh3')?L.over(T().id,T().m.nhm<g('nh3')-.01?'Now swirl':'1 or 2 drops')():L.A(L.reag.nh3,'Pick up',7.4)(),done:()=>T().m.dissolved>=.98&&!E.press},
    {t:'Warm it in the water bath to 60–70 °C',how:'Tap the <b>hot plate</b> to turn it on, and tap again for more heat. You can also use <b>−</b> and <b>+</b> on the picture. Then pick up the tube, move over the water bath and press.',why:'Use a water bath, never a flame. A flame can make the liquid jump out, and organic samples catch fire easily.',view:bathV,ui:e=>{E.putBack()},at:()=>heatAt()||toBath(),done:()=>inBath()&&T().m.T>=59.5&&T().m.T<=71&&L.bath.set<=70&&L.bath.set>=60},
@@ -39,7 +38,7 @@ Labs.aldehyde=()=>{const bench={pos:[0,16,29],look:[0,4.2,0],w:29},L=P2Bench(Ben
     if(L.min>=15){L.cold=v.m.pot<.75&&L.coldMin>1;L.brownLeft=v.m.dissolved<.9;L.over_=Math.round(v.m.amt('nh3')/DROP);const s=v.m;L.fin={mirror:s.mirror,black:s.black,pot:s.pot};L.last=v}return d};
   L.pre=dt=>{const b=L.bath,d=b.set-b.T;b.T+=clamp(d,-3*dt,7*dt);L.hp.userData.lcd(b.T.toFixed(0)+' °C',b.T>=60&&b.T<=70);L.hp.userData.k.rotation.y=(b.set-25)*.05;for(const t of Object.values(L.tubes))t.m.T=t.where==='bath'?lerp(t.m.T,b.T,1-Math.exp(-dt*1.6)):25;
     if(b.T>72&&inBath()&&L.flag('hot','Too hot! Keep the water bath at 60–70 °C.'));else if(b.T<71)L.flags.hot=0;for(const s of L.steam){const o=(E.time*.25+s.userData.o)%1;s.position.y=8.4+o*5;s.position.x=12.5+Math.sin(E.time+s.userData.o*20)*.7;s.scale.setScalar(.6+o*1.6);s.material.opacity=clamp((b.T-45)/50)*.13*(1-o)}}};
- L.report=()=>{L.tally();const t=L.last,dr=L.over_,s=L.spoil();return[L.rows.goggles(),[!t.isDirty,'Used the clean, dry tube'],L.rows.amount('Volume of silver nitrate','agno',[t.id],2.3,2.7,'cm³','2.5 cm³'),L.rows.amount('Drop of sodium hydroxide','naoh',[t.id],1,1,'drops'),[dr<=7*Math.max(1,t.got.naoh/DROP),'Stopped the ammonia at the right time',`You used ${dr} drops. The solid dissolves at about ${Math.ceil(.22*Math.max(1,t.got.naoh/DROP)/DROP-1e-6)} drops here.`],
+ L.report=()=>{L.tally();const t=L.last,dr=L.over_,s=L.spoil();return[L.rows.goggles(),L.rows.amount('Volume of silver nitrate','agno',[t.id],2.3,2.7,'cm³','2.5 cm³'),L.rows.amount('Drop of sodium hydroxide','naoh',[t.id],1,1,'drops'),[dr<=7*Math.max(1,t.got.naoh/DROP),'Stopped the ammonia at the right time',`You used ${dr} drops. The solid dissolves at about ${Math.ceil(.22*Math.max(1,t.got.naoh/DROP)/DROP-1e-6)} drops here.`],
   [L.maxT<=72&&!L.coldMin,'Water bath at 60–70 °C',`Highest: ${Math.round(L.maxT)} °C.`],L.rows.amount('Volume of sample','sample',[t.id],1.7,2.3,'cm³','2 cm³'),L.rows.clean(),[!s,'The test can be trusted',s?s+' Repeat this test before you decide.':''],L.rows.waste()]};
  const og=L.onGive;L.onGive=(v,src,q)=>{og(v,src,q);L.lastV=v;if(src.key==='sample')L.which=L.d.used};return L};
 
