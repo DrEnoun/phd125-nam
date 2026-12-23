@@ -63,12 +63,13 @@ E.zoneAt=()=>{const L=E.lab,h=E.cast(L.zones.filter(z=>!z.off&&(!E.held||!z.for|
 const pts=new Map();let dragObj=null,gest=null;
 E.off={x:0,y:0};
 const setPtr=e=>{const b=$('#gl').getBoundingClientRect();E.ptr.x=e.clientX-b.left+E.off.x;E.ptr.y=e.clientY-b.top+E.off.y;E.ptr.on=true};
-E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;if(e.isPrimary)pts.clear();const ox=E.ptr.x,oy=E.ptr.y;E.off={x:0,y:0};setPtr(e);const grip=E.held&&e.pointerType!=='mouse'&&!pts.size&&E.onTool()&&(E.mouse=false,[undefined,E.prev.z].includes(E.near(E.zoneAt)?.z));if(grip){E.off={x:ox-E.ptr.x,y:oy-E.ptr.y};E.ptr.x=ox;E.ptr.y=oy}try{$('#gl').setPointerCapture(e.pointerId)}catch{}
+E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;if(e.isPrimary)pts.clear();const ox=E.ptr.x,oy=E.ptr.y;E.off={x:0,y:0};setPtr(e);const grip=E.held&&e.pointerType!=='mouse'&&!pts.size&&!E.home()&&E.onTool()&&(E.mouse=false,[undefined,E.prev.z].includes(E.near(E.zoneAt)?.z));if(grip){E.off={x:ox-E.ptr.x,y:oy-E.ptr.y};E.ptr.x=ox;E.ptr.y=oy}try{$('#gl').setPointerCapture(e.pointerId)}catch{}
   E.mouse=e.pointerType==='mouse';E.lock=null;E.swipeStart();Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){E.press=false;if(E.surf){E.lab.surf?.('up');E.surf=false}gest=mid();dragObj=null;return}
   if(e.button===2){dragObj='orbit';return}
   if(!grip&&E.held?.userData.pick!=='drop'){const v=E.cast(E.lab.zones.filter(q=>q.id.startsWith('v:')).map(q=>q.mesh))[0];if(v&&!E.pickAt()&&!(E.held&&E.zoneAt()))UI.toast(E.held?`You are holding: ${E.held.userData.name}. Tap a clean dropper first.`:'Tap a clean dropper first.','')}
-  let o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();if(!grip&&!z&&!(o?.userData.tool||o?.userData.first)){z=E.held&&E.near(E.zoneAt);if(z)o=null;else o=o||E.near(E.pickAt)}if(o&&E.lab.before?.(o))return;E.tap=true;
+  let o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();if(!grip&&!z&&!(o?.userData.tool||o?.userData.first)){z=E.held&&E.near(E.zoneAt);if(z)o=null;else o=o||(E.held&&E.home()?null:E.near(E.pickAt))}if(o&&E.lab.before?.(o))return;E.tap=true;E.rk=null;
+  if(E.held&&!grip&&E.time-E.tk>.35&&E.home()){E.rk=E.held;if(E.left&&E.shaken()){E.press=true;return}}
   if(E.held){if(o&&(!z||o.userData.first)&&(o.userData.tool||o.userData.act)){if(o.userData.tool)E.take(o);else E.lab.pick(o.userData.pick,o)}else E.press=true;return}
   if(o){if(o.userData.tool){E.take(o);E.press=true}else if(o.userData.drag){dragObj=o}else E.lab.pick?.(o.userData.pick,o);return}
   if(E.lab.surf){const s=E.zoneAt();if(s&&E.lab.surf('down',s.z,s.pt)!==false){E.surf=true;return}}
@@ -79,14 +80,22 @@ E.move=e=>{if(!E.lab||!E.lab.picks)return;const p=pts.get(e.pointerId),dx=p?e.cl
   if(p&&dragObj==='orbit')E.orbit(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
   if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}};
+/* is the finger over the rack that the tube in the hand came from? A tall tube that still floats over the water bath can hide the rack behind it, so this counts before a grip on the tube */
+E.home=()=>{const k=E.held?.userData.pick,r=k&&E.lab?.racks?.find(r=>r.for.includes(k));return !!r&&E.cast([r.mesh]).length>0&&!E.zoneAt()};
+E.shaken=()=>{const s=UI.step?.shake;return!s||s.small||E.lab.tubes[E.held.userData.pick]?.m.shook>=4};
+/* the finger lifts: a tap on the rack puts the tube back, and so does a slide that ends there. A slide that ends over a bath or a bottle puts it there */
+E.drop=()=>{const o=E.held,rk=E.rk;E.rk=null;if(!o||!E.lab.tubes?.[o.userData.pick]||o!==(rk||o))return;const back=()=>{E.putBack();Snd.click();UI.check()};
+  if(!E.far){if(rk)back();return}
+  if(E.home()){if(E.shaken()&&(E.left||UI.step?.shake&&!UI.step.shake.small))back();return}
+  const s=E.near(E.zoneAt),id=s?.z.id;if(!id||id===E.pz||id==='sink'||id==='flame')return;E.lab.use?.(o.userData.pick,id,s.pt,false,0,null);E.lab.use?.(o.userData.pick,id,s.pt,true,0,null)};
 /* one swipe can do it all, as in the micro lab: pick up, slide to a place, rest a moment there, and the tool works */
 E.swipeStart=()=>{E.sx=E.ax=E.ptr.x;E.sy=E.ay=E.ptr.y;E.rest=0;E.far=false;E.pz=undefined};
 E.swipe=dt=>{const{x,y}=E.ptr;E.rest+=dt;if(Math.hypot(x-E.ax,y-E.ay)>6){E.ax=x;E.ay=y;E.rest=0}if(Math.hypot(x-E.sx,y-E.sy)>24)E.far=true};
 /* a finger on the rubber top of the tool in the hand squeezes it where it is. The tool does not jump away */
 E.onTool=()=>{const o=E.held,u=o.userData;if(!E.prev?.z.center||!u.H0)return false;const c=$('#gl'),q=v=>{v.project(E.cam);return[(v.x+1)/2*c.clientWidth,(1-v.y)/2*c.clientHeight]},a=q(o.getWorldPosition(V(0,0,0))),b=q(o.localToWorld(V(0,u.H0,0))),dx=b[0]-a[0],dy=b[1]-a[1],t=((E.ptr.x-a[0])*dx+(E.ptr.y-a[1])*dy)/(dx*dx+dy*dy);return t>.3&&t<1.12&&Math.hypot(E.ptr.x-a[0]-dx*t,E.ptr.y-a[1]-dy*t)<15};
-E.up=e=>{pts.delete(e.pointerId);if(!pts.size){if(E.tap)E.late=true;else E.press=false; /* a very quick tap still counts */
+E.up=e=>{pts.delete(e.pointerId);if(!pts.size){E.drop();if(E.tap)E.late=true;else E.press=false; /* a very quick tap still counts */
 dragObj=null;if(E.surf){E.surf=false;const s=E.zoneAt();E.lab?.surf?.('up',s?.z,s?.pt)}}};
-E.take=o=>{E.putBack(true);const u=o.userData;u.hp=u.hp||o.position.clone();u.hr=u.hr||o.rotation.clone();E.held=o;E.scene.attach(o);
+E.take=o=>{E.putBack(true);const u=o.userData;u.hp=u.hp||o.position.clone();u.hr=u.hr||o.rotation.clone();E.held=o;E.left=false;E.tk=E.time;E.scene.attach(o);
   u.inner.position.y=u.flip?-u.H:0;$('#tip').hidden=true;$('#drop').hidden=false;$('#drop').textContent='Put back: '+u.name.toLowerCase();$('#gl').style.cursor='none';Snd.click();E.prev=null;E.lab.onTake?.(o)};
 E.putBack=()=>{const o=E.held;if(!o)return;const u=o.userData;E.held=null;E.press=false;u.inner.position.y=0;E.lab?.root.attach(o);o.position.copy(u.hp);o.rotation.copy(u.hr);$('#drop').hidden=true;$('#gl').style.cursor='grab';E.lab.onDrop?.(o)};
 const plane=new THREE.Plane(V(0,1,0),0);
@@ -96,6 +105,7 @@ E.tick=dt=>{E.time+=dt;const L=E.lab;
   if(c&&E.held&&E.mouse&&E.time<c.t){const z=E.prev?.z.id;if(z&&(L?.wells?.[z]||L?.tubes?.[z]))c.t=Math.max(c.t,E.time+.35);else c.t=Math.min(c.t,E.time+.3)}const on=c&&!calm&&E.mouse&&E.time<c.t&&E.held;E.ck=(E.ck||0)+((on?1:0)-(E.ck||0))*(1-Math.exp(-dt*(on?2.6:2.2)));if(c&&E.ck>.002){E.cp=E.cp&&E.ck>.02?E.cp.lerp(c.p,1-Math.exp(-dt*6)):c.p.clone();const q=E.cam.position.distanceTo(E.cp),f=clamp(c.d/q,.55,1);E.cam.position.sub(E.cp).multiplyScalar(lerp(1,f,E.ck)).add(E.cp)}
   E.cam.updateMatrixWorld();
   if(!L)return;
+  if(E.held&&!E.left&&L.racks&&!E.home())E.left=true;
   if(E.held){const o=E.held,u=o.userData;let s=E.press?E.near(E.zoneAt):E.zoneAt(),pt;
     if(s&&s.z.for&&!s.z.for.includes(u.pick))s=null;
     if(E.press)E.swipe(dt);const fast=E.press&&E.far&&E.rest<.14&&!(E.lock&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<12);
