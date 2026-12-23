@@ -27,7 +27,7 @@ const Bench=L=>{
   w.side=THREE.DoubleSide;const top=mesh(new THREE.ShapeGeometry(sh,56),w,0,T,0);top.rotation.x=-Math.PI/2;g.add(mesh(body,w,0,T/2,0),top);
   const t=E.tool(L,g,{pick:'tile',name:'Spotting tile',at:[0,0,z],rot:[0,0,0],lift:9,hit:[1,1]});L.tile=t;L.picks.splice(L.picks.indexOf(t),1);const bl=blob(W/2*.97,D/2*.97,0,z,.7);L.root.add(bl);t.userData.blob=bl;
   names.forEach((nm,i)=>{const[x,q]=at(n>4&&i>2?i+1:i),id='w'+i;if(nm){const l=mesh(new THREE.PlaneGeometry(.62,.62),mat('#fff',.5,0,{transparent:true,depthWrite:false,map:tex(128,128,c=>{c.fillStyle='#16203a';c.font=`700 112px ${FONT}`;c.textAlign='center';c.textBaseline='middle';c.fillText(nm,64,70)})}),x+1.18,T+.012,q-1.05,false);l.rotation.x=-Math.PI/2;g.add(l)}L.wells[id]=new Well(L,id,g,x,q,T,nm,R,dep)});allow('tile');for(const k in L.wells)L.wells[k].zone.for=L.wetTools.filter(t=>t!=='tile');return t};
- L.addRack=(list,z=2.5,w=2.6,x0=0)=>{const n=list.length,r=L.rackG=P.rack(n,w);r.position.set(x0,0,z);L.root.add(r);list.forEach((o,i)=>L.addTube(o.id,o.name,[x0+(i-(n-1)/2)*w,.68,z],o))};
+ L.addRack=(list,z=2.5,w=2.6,x0=0)=>{const n=list.length,r=L.rackG=P.rack(n,w);r.position.set(x0,0,z);L.root.add(r);list.forEach((o,i)=>L.addTube(o.id,o.name,[x0+(i-(n-1)/2)*w,.68,z],o));const m=new THREE.Mesh(new THREE.BoxGeometry(n*w+2.2,10,5.8));m.visible=false;m.position.set(x0,5,z);L.root.add(m);(L.racks=L.racks||[]).push({mesh:m,for:list.map(o=>o.id)})};
  L.addTube=(id,name,at,o)=>L.tubes[id]=new Tube(L,id,name,at,o);
  L.addBurner=(x,z)=>{L.burner=P.burner();L.burner.position.set(x,0,z);L.root.add(L.burner);E.zone(L,'flame',new THREE.CylinderGeometry(1.9,1.9,9),[x,9,z],{center:V(x,8.6,z),for:Object.keys(L.tubes)})};
  L.ready=()=>{const v=[...Object.keys(L.tubes),...(L.tile?['tile']:[])];if(L.wz)L.wz.for=v;if(L.sz)L.sz.for=v};
@@ -69,7 +69,7 @@ const Bench=L=>{
  L.doShake=(tb,q)=>{if(!tb.m.vol())return;tb.m.shake(q);Snd.tone(300+rnd(120),.05,.02);UI.hud('shake',`Shakes <b>${Math.min(99,Math.round(tb.m.shook))}</b>`);L.onShake?.(tb)};
  L.rockTube=(tb,n=4)=>{if(tb.rocking)return;if(!tb.m.vol()){UI.toast('This tube is still empty.','');return}tb.rocking=1;let i=0;const ep=L.epoch;const t=setInterval(()=>{if(ep!==L.epoch){clearInterval(t);tb.rock=0;tb.rocking=0;return}tb.rock=(i%2?1:-1)*(E.held===tb.g?.13:.085);L.doShake(tb,1);if(++i>=n){clearInterval(t);tb.rock=0;tb.rocking=0;UI.check()}},calm?60:150)};
  // the press that picks up a tool must not also use it
- L.onTake=o=>{was=true;L.onTakeX?.(o)};
+ L.onTake=o=>{was=true;L.onTakeX?.(o);const t=L.tubes[o.userData.pick];if(t)$('#drop').textContent=t.back?'Put back in the water bath':'Put back in the rack'};
  /* what happens each moment while a tool is in the hand */
  L.use=(id,z,pt,press,dt)=>{const ves=vessel(z);
   for(const k in L.tubes)L.tubes[k].tip=false;
