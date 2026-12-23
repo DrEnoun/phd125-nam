@@ -6,7 +6,7 @@ const head=document.head;
 [['icon','drnam-48.png','image/png'],['apple-touch-icon','drnam-180.png','']].forEach(([rel,f,t])=>{
  if(document.querySelector(`link[rel="${rel}"]`))return;const l=document.createElement('link');l.rel=rel;l.href=IMG+f;if(t)l.type=t;head.appendChild(l)});
 const isSlides=/\/slides\/?(index\.html)?$/.test(location.pathname);
-const isHub=!/\/(ch[1-8]|x[1-3]|game|leaderboard)\//.test(location.pathname);
+const isHub=!/\/(ch[1-8]|x[1-3]|game|leaderboard|practicals)\//.test(location.pathname);
 if(isSlides)return;
 const css=`.nambrand{background:#fff;border-bottom:1px solid #D7E0E8;padding-top:env(safe-area-inset-top,0px)}
 .nambrand .bi{max-width:860px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}

@@ -22,6 +22,14 @@ extra_css = """
 .lab.quest .k{color:#FFB547}
 .lab.quest p{color:#D9CBE6}
 .lab.quest .btn{background:#FFB547;color:#1C1238}
+.lab.portal{background:linear-gradient(120deg,#0A1A2C 0%,#0D7F74 100%);margin:22px 0 4px}
+.lab.portal p{color:#E3F5F2}
+.lab.practical{background:linear-gradient(120deg,#0A1A2C 0%,#2F6F9F 100%);border-left-color:#7FD4FF;margin:12px 0 4px}
+.lab.practical .k{color:#7FD4FF}
+.lab.practical p{color:#DCEBF7}
+.lab.practical .btn{background:#7FD4FF;color:#0A1A2C}
+.path li{flex-basis:130px}
+.acts{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .draft{background:#EAF2F8;border:1px solid #9CC1DD;color:#1B3A55;border-radius:12px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
 """
 tail = t[t.index('// ---- Progress'):]
@@ -50,7 +58,26 @@ body = r"""</style>
  <li><span class="n">3</span><b>After class</b>check your understanding</li>
  <li><span class="n">4</span><b>Tutorial</b>exam-style practice</li>
  <li><span class="n">5</span><b>Game</b>quick-fire revision</li>
+ <li><span class="n">6</span><b>Videos</b>watch and replay</li>
 </ol>
+
+<section class="card lab portal" aria-labelledby="portalTitle">
+ <div>
+  <p class="k">New · All games</p>
+  <h2 id="portalTitle">Dr. NAM Game Portal</h2>
+  <p>All my games in one place: adventures, arcade games, quizzes and a Pharmacy Shift game for every chapter. Pick one and have fun!</p>
+ </div>
+ <div style="display:grid;gap:6px;justify-items:end"><a class="btn" href="https://drenoun.github.io/phd115-nam/games/#phd125">Open the Game Portal →</a></div>
+</section>
+
+<section class="card lab practical" aria-labelledby="practicalTitle">
+ <div>
+  <p class="k">New · Lab videos</p>
+  <h2 id="practicalTitle">Practical Lab</h2>
+  <p>Your four lab practicals in one place. Watch each video before you come to the lab, so you know every step before you start!</p>
+ </div>
+ <div style="display:grid;gap:6px;justify-items:end"><a class="btn" href="practicals/">Open the Practical Lab →</a></div>
+</section>
 
 <div class="seg" role="group" aria-label="Browse">
  <button id="vTopic" aria-pressed="true">By chapter</button>
@@ -91,10 +118,16 @@ body = r"""</style>
 """ + chapters_js + r"""
 // ---- Rendering (by chapter, grouped under AIMS chapters; extras last)
 const esc=s=>s.replace(/&(?!amp;)/g,'&amp;');
+// Videos: which subchapters have one (js/videos.js) and which were watched on this device
+function vidStatus(code){const t=TOPICS.find(x=>x.code===code),V=window.NAMVIDEOS||{},have=((t&&t.subs)||[]).map(s=>s[1].split(' ')[0]).filter(n=>V[n]);
+ if(!have.length)return{txt:'Coming soon',cls:'',pct:0};
+ const seen=(LS.get('phd125:'+code+':video')||{}).seen||[],n=have.filter(x=>seen.includes(x)).length;
+ if(!n)return{txt:have.length+(have.length>1?' videos':' video')+' ready',cls:'',pct:0};
+ return n===have.length?{txt:'Watched '+n+'/'+n+' ✓',cls:'done',pct:100}:{txt:n+'/'+have.length+' watched',cls:'prog',pct:Math.round(100*n/have.length)}}
 const actsOf=t=>ACTS.filter(A=>(t.only||ACTS.map(a=>a.k)).includes(A.k));
 function goEl(t,A){const path=t.a[A.k];if(!path)return `<span class="go"><span class="t">${A.name}</span><span class="st">Coming soon</span></span>`;
  const s=status(t.code,A.k);return `<a class="go" href="${path}" data-t="${t.code}" data-a="${A.k}"><span class="t">${A.name}</span><span class="st ${s.cls}">${s.txt}</span></a>`}
-function card(t){const av=actsOf(t).filter(A=>t.a[A.k]);const pct=av.length?Math.round(av.reduce((s,A)=>s+status(t.code,A.k).pct,0)/av.length):0;
+function card(t){const av=actsOf(t).filter(A=>t.a[A.k]&&A.k!=='video'); /* videos keep their own count, so new videos never lower a student's bar */ const pct=av.length?Math.round(av.reduce((s,A)=>s+status(t.code,A.k).pct,0)/av.length):0;
  const subs=t.subs?`<ul class="subs">${t.subs.map(([id,name])=>t.a.slides?`<li><a href="${t.a.slides}#${id}" data-t="${t.code}" data-a="slides">${name}</a></li>`:`<li><a aria-disabled="true" style="pointer-events:none">${name}</a></li>`).join('')}</ul>`:'';
  return `<article class="card topic${av.length?'':' soon'}" id="${t.code}" style="${tc(t.code)}"><div class="th"><span class="ico">${ICON(t.code)}</span><div><span class="tag">${t.label}</span><h3>${esc(t.title)}</h3></div></div>
   <p class="b">${t.blurb}</p>${subs}${av.length?`<div class="bar" aria-label="Progress ${pct}%"><i style="width:${pct}%"></i></div>`:''}
@@ -113,11 +146,14 @@ function renderCont(){const l=LS.get('phd125:last');const el=document.getElement
 # Keep the template's progress/status helpers but drop its own render functions (replaced above).
 prog = tail
 cut = prog.index('const esc=')
-helpers = prog[:cut]
+helpers = prog[:cut].replace('function status(code,act){', "function status(code,act){if(act==='video')return vidStatus(code);")
+assert 'vidStatus(code)' in helpers
+head = head.replace('<script src="js/brand.js"></script>', '<script src="js/brand.js"></script>\n<script src="js/videos.js"></script>')
+assert 'js/videos.js' in head
 rest = prog[prog.index('function view('):]
 rest = rest.replace("try{localStorage.setItem('phd125:view',t?'topic':'act')}catch(e){}", "try{localStorage.setItem('phd125:view',t?'topic':'act')}catch(e){}")
 out = head + extra_css + body + helpers + rest
 # The Virtual Secret Lab saves its own scores under phd115:lab:<id>; that key is intentional.
-assert 'phd115' not in out.replace('phd115:lab:','') and 'PHD115' not in out, 'leftover PHD115 text'
+assert 'phd115' not in out.replace('phd115:lab:','').replace('phd115-nam/games/','') and 'PHD115' not in out, 'leftover PHD115 text'
 (ROOT / 'index.html').write_text(out)
 print('index.html', len(out))

@@ -8,7 +8,8 @@ const ACTS=[
  {k:'slides',name:'Slides',     desc:'The complete lecture, organised by subchapter: figures, worked examples and quick checks.'},
  {k:'post', name:'After class', desc:'Questions and a pharmacy scenario to check your understanding.'},
  {k:'tut',  name:'Tutorial',    desc:'Exam-style questions with hints and full worked solutions.'},
- {k:'game', name:'Game',        desc:'A timed quick-fire game that shows which outcomes to revise.'}
+ {k:'game', name:'Game',        desc:'A timed quick-fire game that shows which outcomes to revise.'},
+ {k:'video',name:'Videos',      desc:'Short videos by Dr. NAM, one for each subchapter.'}
 ];
 // ---- Cute 3D icons per chapter (inline SVG; ids get a suffix so each copy has its own gradients)
 const ICON=(()=>{
@@ -74,23 +75,23 @@ const EXTRA=['slides','tut','game'];
 const TOPICS=[
  {code:'ch1',label:'Chapter 1',title:'Introduction to Organic Molecule',blurb:'What makes carbon special, how to draw organic molecules, functional groups, and organic chemistry in pharmacy and everyday life.',
   subs:[['s1','1.1 What is organic chemistry'],['s2','1.2 Features of organic compounds'],['s3','1.3 Drawing organic molecules'],['s4','1.4 Functional groups'],['s5','1.5 Pharmacy and everyday life']],
-  a:{pre:'ch1/pre/',slides:'ch1/slides/',post:'ch1/post/',tut:'ch1/tutorial/',game:'ch1/game/'}},
+  a:{pre:'ch1/pre/',slides:'ch1/slides/',post:'ch1/post/',tut:'ch1/tutorial/',game:'ch1/game/',video:'ch1/videos/'}},
  {code:'ch2',label:'Chapter 2',title:'Saturated and Unsaturated Hydrocarbons',blurb:'Alkanes, alkenes, alkynes and aromatic compounds: naming, isomers, properties and reactions.',
   subs:[['s1','2.1 Alkanes'],['s2','2.2 Alkenes, Alkynes & Aromatics']],
-  a:{pre:'ch2/pre/',slides:'ch2/slides/',post:'ch2/post/',tut:'ch2/tutorial/',game:'ch2/game/'}},
+  a:{pre:'ch2/pre/',slides:'ch2/slides/',post:'ch2/post/',tut:'ch2/tutorial/',game:'ch2/game/',video:'ch2/videos/'}},
  {code:'ch3',label:'Chapter 3',title:'Organic Compounds that Contain Oxygen and Sulphur',blurb:'Alcohols and phenols, ethers and thiols, aldehydes and ketones.',
   subs:[['s1','3.1 Alcohols'],['s2','3.2 Ethers & Thiols'],['s3','3.3 Aldehydes & Ketones']],
-  a:{pre:'ch3/pre/',slides:'ch3/slides/',post:'ch3/post/',tut:'ch3/tutorial/',game:'ch3/game/'}},
+  a:{pre:'ch3/pre/',slides:'ch3/slides/',post:'ch3/post/',tut:'ch3/tutorial/',game:'ch3/game/',video:'ch3/videos/'}},
  {code:'ch4',label:'Chapter 4',title:'Carboxylic Acid, Ester, Amines, Amide',blurb:'Acids and bases of organic chemistry and their derivatives, with the drugs that contain them.',
-  subs:[['s1','4.1 Carboxylic Acids'],['s2','4.2 Esters'],['s3','4.3 Amines'],['s4','4.4 Amides']],a:{pre:'ch4/pre/',slides:'ch4/slides/',post:'ch4/post/',tut:'ch4/tutorial/',game:'ch4/game/'}},
+  subs:[['s1','4.1 Carboxylic Acids'],['s2','4.2 Esters'],['s3','4.3 Amines'],['s4','4.4 Amides']],a:{pre:'ch4/pre/',slides:'ch4/slides/',post:'ch4/post/',tut:'ch4/tutorial/',game:'ch4/game/',video:'ch4/videos/'}},
  {code:'ch5',label:'Chapter 5',title:'Carbohydrates',blurb:'Chirality, monosaccharides, cyclic sugars, their reactions, disaccharides and polysaccharides.',
-  subs:[['s1','5.1 Introduction'],['s2','5.2 Monosaccharides'],['s3','5.3 Cyclic Forms'],['s4','5.4 Reactions'],['s5','5.5 Disaccharides'],['s6','5.6 Polysaccharides']],a:{pre:'ch5/pre/',slides:'ch5/slides/',post:'ch5/post/',tut:'ch5/tutorial/',game:'ch5/game/'}},
+  subs:[['s1','5.1 Introduction'],['s2','5.2 Monosaccharides'],['s3','5.3 Cyclic Forms'],['s4','5.4 Reactions'],['s5','5.5 Disaccharides'],['s6','5.6 Polysaccharides']],a:{pre:'ch5/pre/',slides:'ch5/slides/',post:'ch5/post/',tut:'ch5/tutorial/',game:'ch5/game/',video:'ch5/videos/'}},
  {code:'ch6',label:'Chapter 6',title:'Lipids',blurb:'Fatty acids, waxes, fats and oils, phospholipids, cell membranes and steroids.',
-  subs:[['s1','6.1 Introduction'],['s2','6.2 Fatty Acids'],['s3','6.3 Waxes'],['s4','6.4 Triacylglycerols'],['s5','6.5 Hydrolysis'],['s6','6.6 Phospholipids'],['s7','6.7 Cell Membranes'],['s8','6.8 Steroids']],a:{pre:'ch6/pre/',slides:'ch6/slides/',post:'ch6/post/',tut:'ch6/tutorial/',game:'ch6/game/'}},
+  subs:[['s1','6.1 Introduction'],['s2','6.2 Fatty Acids'],['s3','6.3 Waxes'],['s4','6.4 Triacylglycerols'],['s5','6.5 Hydrolysis'],['s6','6.6 Phospholipids'],['s7','6.7 Cell Membranes'],['s8','6.8 Steroids']],a:{pre:'ch6/pre/',slides:'ch6/slides/',post:'ch6/post/',tut:'ch6/tutorial/',game:'ch6/game/',video:'ch6/videos/'}},
  {code:'ch7',label:'Chapter 7',title:'Amino Acids, Proteins and Enzymes',blurb:'Amino acids, peptides, protein structure, and how enzymes work and are inhibited by drugs.',
-  subs:[['s1','7.1 Introduction'],['s2','7.2 Amino Acids'],['s3','7.3 Acid–Base Behaviour'],['s4','7.4 Peptides'],['s5','7.5 Proteins'],['s6','7.6 Hydrolysis and Denaturation'],['s7','7.7 Enzymes']],a:{pre:'ch7/pre/',slides:'ch7/slides/',post:'ch7/post/',tut:'ch7/tutorial/',game:'ch7/game/'}},
+  subs:[['s1','7.1 Introduction'],['s2','7.2 Amino Acids'],['s3','7.3 Acid–Base Behaviour'],['s4','7.4 Peptides'],['s5','7.5 Proteins'],['s6','7.6 Hydrolysis and Denaturation'],['s7','7.7 Enzymes']],a:{pre:'ch7/pre/',slides:'ch7/slides/',post:'ch7/post/',tut:'ch7/tutorial/',game:'ch7/game/',video:'ch7/videos/'}},
  {code:'ch8',label:'Chapter 8',title:'Application of Chromatographic Methods in Pharmaceutical Analysis',blurb:'Principles of chromatography, stationary and mobile phases, TLC, ion exchange, HPLC and GC in pharmacy.',
-  subs:[['s1','8.1 Introduction'],['s2','8.2 Basic Principles'],['s3','8.3 Stationary and Mobile Phases'],['s4','8.4 Thin Layer Chromatography'],['s5','8.5 Ion-Exchange Chromatography'],['s6','8.6 HPLC'],['s7','8.7 Gas Chromatography'],['s8','8.8 Applications in Pharmaceutical Analysis']],a:{pre:'ch8/pre/',slides:'ch8/slides/',post:'ch8/post/',tut:'ch8/tutorial/',game:'ch8/game/'}},
+  subs:[['s1','8.1 Introduction'],['s2','8.2 Basic Principles'],['s3','8.3 Stationary and Mobile Phases'],['s4','8.4 Thin Layer Chromatography'],['s5','8.5 Ion-Exchange Chromatography'],['s6','8.6 HPLC'],['s7','8.7 Gas Chromatography'],['s8','8.8 Applications in Pharmaceutical Analysis']],a:{pre:'ch8/pre/',slides:'ch8/slides/',post:'ch8/post/',tut:'ch8/tutorial/',game:'ch8/game/',video:'ch8/videos/'}},
  {code:'x1',label:'Extra',extra:true,only:EXTRA,title:'Nucleic Acids',blurb:'DNA and RNA: structure, base pairing, replication and protein synthesis.',a:{}},
  {code:'x2',label:'Extra',extra:true,only:EXTRA,title:'Lipid Metabolism',blurb:'How the body digests, transports, burns and builds fats.',a:{}},
  {code:'x3',label:'Extra',extra:true,only:EXTRA,title:'VSEPR Theory',blurb:'Why molecules have the shapes they do, from methane to drug molecules.',a:{},
