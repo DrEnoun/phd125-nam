@@ -18,6 +18,7 @@ for f in list(out.rglob('*.html')) + [out / 'js/track.js', out / 'js/shift.js']:
     s = f.read_text()
     s = pat.sub(lambda m: m.group(1) + m.group(2) + 'index.html' + (m.group(3) or '') + m.group(1), s)
     s = s.replace('href="../../#${DATA.topic}"', 'href="../../index.html#${DATA.topic}"')
+    s = s.replace('img/index.html', 'img/')  # image folder prefixes are not pages
     f.write_text(s)
 files = {str(p.relative_to(out.parent)): str(p.relative_to(out.parent)) for p in sorted(out.rglob('*')) if p.is_file()}
 print(json.dumps(files))
