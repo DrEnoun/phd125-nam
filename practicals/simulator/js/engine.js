@@ -31,11 +31,16 @@ E.init=()=>{
   const clear=()=>{wait=null;E.glide=0;pts.clear();E.press=E.tap=E.late=false;dragObj=null;E.surf=false};addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
   cv.addEventListener('webglcontextlost',()=>{E.lost=setTimeout(()=>UI.toast('The picture stopped. Please reload the page. Your saved results stay.','bad'),2500)});cv.addEventListener('webglcontextrestored',()=>clearTimeout(E.lost));
   cv.addEventListener('pointerleave',()=>{$('#tip').hidden=true});
-  cv.addEventListener('wheel',e=>{e.preventDefault();E.zoom(Math.exp(e.deltaY*.001))},{passive:false});
+  cv.addEventListener('wheel',e=>{e.preventDefault();if(!E.lab?.picks)return;if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){E.slide(-e.deltaX,0);return}E.zoom(Math.exp(e.deltaY*.001))},{passive:false});
   $('#zin').onclick=()=>E.zoom(.8);$('#zout').onclick=()=>E.zoom(1.25);$('#zre').onclick=()=>E.view(E.last);// hold a button and the view keeps moving. A short tap gives one step
   for(const[id,k,d]of[['pl','x',-1],['pr','x',1]]){const b=$('#'+id),stop=()=>{if(E.auto?.id===id)E.auto.on=false};
     b.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}E.glide=0;E.auto={id,k,d,on:true,n:0}});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,stop);addEventListener('blur',stop);
     b.addEventListener('click',e=>{if(!e.detail&&E.time-(E.autoT??-9)>.5)E.auto={id,k,d,on:false,n:0}})} // from the keyboard
+  /* the bar under the picture: drag it to move along the bench */
+  {const b=$('#side');let g=null;const f=e=>{const r=b.getBoundingClientRect(),w=Math.max(128,r.width*.44);return{f:(e.clientX-r.left-w/2)/Math.max(1,r.width-w),h:w/2/Math.max(1,r.width-w)}};
+    b.addEventListener('pointerdown',e=>{if(e.button||!E.lab?.picks)return;try{b.setPointerCapture(e.pointerId)}catch{}E.glide=0;E.auto=null;const q=f(e),n=E.along().f,on=Math.abs(q.f-n)<=q.h;g={id:e.pointerId,o:on?q.f-n:0};if(!on)E.sideTo(q.f)});
+    b.addEventListener('pointermove',e=>{if(g?.id===e.pointerId&&E.lab?.picks)E.sideTo(f(e).f-g.o,true)});for(const t of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(t,()=>{g=null});
+    b.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&E.lab?.picks){e.preventDefault();E.sideTo(E.along().f+d*.08)}})}
   $('#drop').onclick=()=>E.putBack();
   addEventListener('keydown',e=>{if(e.key==='Escape')E.putBack()});cv.addEventListener('keydown',e=>{const a={ArrowLeft:[-60,0],ArrowRight:[60,0],ArrowUp:[0,-30],ArrowDown:[0,30]}[e.key];if(a&&E.lab?.picks){e.preventDefault();E.orbit(...a)}});
 };
@@ -57,6 +62,9 @@ E.orbit=(dx,dy,now)=>{if(dx||dy)E.moved(true);const s=new THREE.Spherical().setF
 E.ends=()=>{const L=E.lab;if(!L.ends){const x=[...L.picks,...L.zones.filter(z=>!z.parent).map(z=>z.mesh)].map(o=>(o.userData.hp||o.getWorldPosition(V(0,0,0))).x);L.ends=[Math.min(-6,...x),Math.max(6,...x)]}return L.ends};
 E.pan=(r,k,now)=>{const[a,b]=E.ends(),v=E.v,q=Math.atan2(v.pos.x-v.look.x,v.pos.z-v.look.z),c=Math.cos(q),n=Math.sin(q),dx=r*c+k*n,dz=k*c-r*n,x=clamp(v.look.x+dx,a,b)-v.look.x,z=clamp(v.look.z+dz,-6,12)-v.look.z;if(!x&&!z)return;E.moved(true);for(const p of now?[v.pos,v.look,E.cur.pos,E.cur.look]:[v.pos,v.look]){p.x+=x;p.z+=z}};
 E.cmpx=()=>2*E.v.pos.distanceTo(E.v.look)*Math.tan(E.cam.fov*Math.PI/360)/$('#gl').clientHeight;
+/* where the view is along the bench, 0 at the left end of the picture's direction and 1 at the right end */
+E.along=()=>{const v=E.v,q=Math.atan2(v.pos.x-v.look.x,v.pos.z-v.look.z),c=Math.cos(q),n=Math.sin(q),x=Math.abs(c)>.4,[a,b]=x?E.ends():[-6,12],s=x?Math.sign(c):-Math.sign(n),t=clamp((v.look[x?'x':'z']-a)/(b-a),0,1);return{k:x?'x':'z',a,b,s,f:s<0?1-t:t}};
+E.sideTo=(f,now)=>{const q=E.along(),t=clamp(f,0,1),d=q.a+(q.s<0?1-t:t)*(q.b-q.a)-E.v.look[q.k];if(Math.abs(d)<1e-4)return;E.moved(true);for(const p of now?[E.v.pos,E.v.look,E.cur.pos,E.cur.look]:[E.v.pos,E.v.look])p[q.k]+=d};
 E.slide=(dx,dy)=>{const k=E.cmpx(),d=E.v.pos.clone().sub(E.v.look).normalize();E.pan(-dx*k,-dy*k/Math.max(.35,d.y),true)};
 /* the Move and Turn buttons: at least one step, and on for as long as the button is held */
 E.step=dt=>{const a=E.auto;if(!a)return;if(!E.lab?.picks){E.auto=null;return}const one=a.k==='t'?Math.PI/6:1,v=(a.k==='t'?1.75:1.5)*Math.min(1,.45+a.n*(a.k==='t'?.9:1)),q=a.on?v*dt:Math.min(v*dt,one-a.n);E.autoT=E.time;if(!a.on&&a.n>=one-1e-6){E.auto=null;return}a.n+=q;if(a.k==='t')E.orbit(-a.d*q/.006,0,true);else E.pan(a.d*q*E.cmpx()*$('#gl').clientWidth*.45,0,true)};
@@ -68,7 +76,7 @@ const RING=[8,14,20].flatMap(r=>[0,1,2,3,4,5,6,7].map(a=>[Math.cos(a*Math.PI/4)*
 E.near=f=>{const r=f();if(r||E.mouse)return r;const{x,y}=E.ptr;let q=null;for(const[a,b]of RING){E.ptr.x=x+a;E.ptr.y=y+b;if(q=f())break}E.ptr.x=x;E.ptr.y=y;return q};
 E.pickAt=()=>{ // nearest pickable thing under the pointer
   const L=E.lab,list=L.picks.filter(p=>p!==E.held&&p.visible!==false&&!p.userData.off);
-  const own=h=>{let o=h.object;while(o&&!o.userData.pick)o=o.parent;return o},hits=E.cast(list);if(!hits.length)return null;const a=hits.map(own);return a.find(o=>o?.userData.first)||a[0]};
+  const own=h=>{let o=h.object;while(o&&!o.userData.pick)o=o.parent;return o},a=E.cast(list).map(own).filter(o=>o&&!o.userData.off&&o!==E.held);return a.find(o=>o.userData.first)||a[0]||null};
 E.zoneAt=()=>{const L=E.lab,h=E.cast(L.zones.filter(z=>!z.off&&(!E.held||!z.for||z.for.includes(E.held.userData.pick))).map(z=>z.mesh))[0];if(!h)return null;const z=L.zones.find(z=>z.mesh===h.object);return {z,pt:z.center?(typeof z.center==='function'?z.center(E.held?.userData.pick):z.center.clone()):h.point}};
 const pts=new Map();let dragObj=null,gest=null;
 E.off={x:0,y:0};
@@ -84,7 +92,7 @@ E.down=e=>{if(!E.lab||!E.lab.picks||e.target.closest('.home'))return;E.glide=0;
   if(e.isPrimary)pts.clear();const ox=E.ptr.x,oy=E.ptr.y;E.off={x:0,y:0};setPtr(e);const grip=E.held&&e.pointerType!=='mouse'&&!pts.size&&!E.home()&&E.onTool()&&(E.mouse=false,[undefined,E.prev.z].includes(E.near(E.zoneAt)?.z));if(grip){E.off={x:ox-E.ptr.x,y:oy-E.ptr.y};E.ptr.x=ox;E.ptr.y=oy}try{$('#gl').setPointerCapture(e.pointerId)}catch{}
   E.mouse=e.pointerType==='mouse';E.lock=null;E.swipeStart();Snd.wake();pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pts.size===2){E.press=false;if(E.surf){E.lab.surf?.('up');E.surf=false}gest=mid();dragObj=null;return}
-  if(e.pointerType==='mouse'&&(e.button||e.shiftKey)){dragObj=e.button===2?'orbit':'pan';return} // right button turns, middle button or Shift moves
+  if(e.pointerType==='mouse'&&(e.button||e.shiftKey)){dragObj='pan';return} // the right or middle button, or Shift, moves the view
   if(!grip&&E.held?.userData.pick!=='drop'){const v=E.cast(E.lab.zones.filter(q=>q.id.startsWith('v:')).map(q=>q.mesh))[0];if(v&&!E.pickAt()&&!(E.held&&E.zoneAt()))UI.toast(E.held?`You are holding: ${E.held.userData.name}. Tap a clean ${(E.lab.dname||'Dropper').toLowerCase()} first.`:`Tap a clean ${(E.lab.dname||'Dropper').toLowerCase()} first.`,'')}
   let o=grip?null:E.pickAt(),z=E.held&&E.zoneAt();if(!grip&&!z&&!(o?.userData.tool||o?.userData.first)){z=E.held&&E.near(E.zoneAt);if(z)o=null;else o=o||(E.held&&E.home()?null:E.near(E.pickAt))}if(o&&E.lab.before?.(o))return;E.tap=true;E.rk=null;
   if(E.held&&!grip&&E.time-E.tk>.35&&E.home()){E.rk=E.held;if(E.left&&E.shaken()){E.press=true;return}}
@@ -101,7 +109,8 @@ E.move=e=>{if(!E.lab||!E.lab.picks)return;
     gest=m;return}
   if(p&&dragObj==='orbit'){if(e.pointerType==='mouse')E.orbit(dx*1.5,dy*1.1,true);else{const n=performance.now(),d=Math.max(1,n-(E.vt||0));E.vel=d>80?0:lerp(E.vel||0,dx/d*1000,.4);E.vt=n;E.orbit(dx*1.7,dy*1.15,true)}}else if(p&&dragObj==='pan')E.slide(dx,dy);else if(p&&dragObj)E.lab.drag?.(dragObj.userData.pick,dx,dy);
   else if(E.surf){const s=E.zoneAt();if(s)E.lab.surf('move',s.z,s.pt)}
-  if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}};
+  if(!p&&e.pointerType==='mouse'&&!E.held){const o=E.pickAt();$('#gl').style.cursor=o?'pointer':'grab';const t=$('#tip');t.hidden=!o||!o.userData.name;if(o){t.textContent=o.userData.name;t.style.left=E.ptr.x+'px';t.style.top=E.ptr.y+'px'}}
+  else if(!p&&e.pointerType==='mouse'){const o=E.pickAt();$('#gl').style.cursor=o?.userData.first||E.zoneAt()?'pointer':'default'}}; // the arrow stays visible while a tool is in the hand
 /* is the finger over the rack that the tube in the hand came from? A tall tube that still floats over the water bath can hide the rack behind it, so this counts before a grip on the tube */
 E.home=()=>{const k=E.held?.userData.pick,r=k&&E.lab?.racks?.find(r=>r.for.includes(k));return !!r&&E.cast([r.mesh]).length>0&&!E.zoneAt()};
 E.shaken=()=>{const s=UI.step?.shake;return!s||s.small||E.lab.tubes[E.held?.userData.pick]?.m.shook>=4};
@@ -118,7 +127,7 @@ E.onTool=()=>{const o=E.held,u=o.userData;if(!E.prev?.z.center||!u.H0)return fal
 E.up=e=>{if(wait&&wait.id===e.pointerId){if(e.type!=='pointerup'){wait=null;return}E.go()}const slid=dragObj==='orbit';pts.delete(e.pointerId);if(!pts.size){if(slid){if(e.pointerType!=='mouse'&&performance.now()-E.vt<60&&Math.abs(E.vel)>150)E.glide=clamp(E.vel,-900,900);E.ax_=null}else E.drop();if(E.tap)E.late=true;else E.press=false; /* a very quick tap still counts */
 dragObj=null;if(E.surf){E.surf=false;const s=E.zoneAt();E.lab?.surf?.('up',s?.z,s?.pt)}}};
 E.take=o=>{E.putBack(true);const u=o.userData;u.hp=u.hp||o.position.clone();u.hr=u.hr||o.rotation.clone();E.held=o;E.left=false;E.tk=E.time;E.scene.attach(o);
-  u.inner.position.y=u.flip?-u.H:0;$('#tip').hidden=true;$('#drop').hidden=false;$('#drop').textContent='Put back: '+u.name.toLowerCase();$('#gl').style.cursor='none';Snd.click();E.prev=null;E.lab.onTake?.(o)};
+  u.inner.position.y=u.flip?-u.H:0;$('#tip').hidden=true;$('#drop').hidden=false;$('#drop').textContent='Put back: '+u.name.toLowerCase();$('#gl').style.cursor='default';Snd.click();E.prev=null;E.lab.onTake?.(o)};
 E.putBack=()=>{const o=E.held;if(!o)return;const u=o.userData;E.held=null;E.press=false;u.inner.position.y=0;E.lab?.root.attach(o);o.position.copy(u.hp);o.rotation.copy(u.hr);$('#drop').hidden=true;$('#gl').style.cursor='grab';E.lab.onDrop?.(o)};
 const plane=new THREE.Plane(V(0,1,0),0);
 E.tick=dt=>{E.time+=dt;const L=E.lab;if(wait&&E.time>wait.t)E.go();E.step(dt);
@@ -139,14 +148,14 @@ E.tick=dt=>{E.time+=dt;const L=E.lab;if(wait&&E.time>wait.t)E.go();E.step(dt);
     if(E.press&&!E.mouse&&E.far&&!s){const w=$('#gl').clientWidth,m=Math.min(44,w*.12),q=E.ptr.x<m?E.ptr.x/m-1:E.ptr.x>w-m?1-(w-E.ptr.x)/m:0;E.edge=q?(E.edge||0)+dt:0;if(E.edge>.3&&E.shaken())E.pan(clamp(q,-1,1)*dt*15,0,true)}else E.edge=0; // a tool at the edge of the picture: the view moves along
     if(!E.press)E.lock=null;else if(E.lock&&L.zones.includes(E.lock)&&Math.hypot(E.ptr.x-E.dx,E.ptr.y-E.dy)<(E.mouse?26:12))s={z:E.lock,pt:typeof E.lock.center==='function'?E.lock.center(u.pick):s?.pt||E.lock.center.clone()};else if(s?.z.center){E.lock=s.z;E.dx=E.ptr.x;E.dy=E.ptr.y}else E.lock=null;
     if(s)pt=s.pt;else{plane.constant=-(u.lift||2.2);const c=$('#gl');E.ray.setFromCamera({x:E.ptr.x/c.clientWidth*2-1,y:1-E.ptr.y/c.clientHeight*2},E.cam);pt=E.ray.ray.intersectPlane(plane,V(0,0,0))||o.position.clone();if(pt.z<-9||pt.y<0){const r=E.ray.ray,k=(-9-r.origin.z)/r.direction.z;if(k>0)r.at(k,pt)}pt.y=Math.min(pt.y,24);pt.x=clamp(pt.x,-32,34);if(pt.z>16){const r=E.ray.ray,k=(16-r.origin.z)/r.direction.z,q=r.at(k,V(0,0,0));if(k>0&&q.y>1)pt.copy(q);else pt.z=16}pt.z=clamp(pt.z,-9,24)}
-    const up=s?(s.z.center?0:(u.gap??(E.press?0:.7))):0,t=pt.clone();t.y+=up;
+    const up=s?(s.z.center?0:(s.z.gap??u.gap??(E.press?0:.7))):0,t=pt.clone();t.y+=up;
     E.gl=E.press&&!s?Math.min(1,(E.gl||0)+dt*9):0;const f=E.press&&s&&!s.z.center?1:Math.max(E.gl,1-Math.exp(-dt*18));o.position.lerp(t,f);
     const r=u.rot||[.5,0,-.5];o.rotation.x=lerp(o.rotation.x,r[0],.25);o.rotation.y=lerp(o.rotation.y,r[1],.25);o.rotation.z=lerp(o.rotation.z,r[2],.25);
     if(pulse)L.use?.(u.pick,s.z.id,pt,false,0,null);
     const same=E.prev&&s&&E.prev.z===s.z;L.use?.(u.pick,s?.z.id||null,pt,E.press,dt,same&&E.prev.press===E.press?E.prev.pt:null);
     E.prev=s?{z:s.z,pt:pt.clone(),press:E.press}:null}
   E.tap=false;if(E.late){E.late=false;if(!pts.size)E.press=false}
-  L.tick?.(dt);
+  L.tick?.(dt);{const b=$('#side'),q=Math.round(E.along().f*1000);if(b&&q!==E.sf){E.sf=q;b.firstElementChild.style.left=`calc((100% - max(128px,44%))*${q/1000})`;b.setAttribute('aria-valuenow',Math.round(q/10))}}
   E.guide(dt)};
 /* arrow label over the next thing to touch */
 E.guide=()=>{const g=$('#goal'),st=UI.step;let a=st?.at&&(typeof st.at==='function'?st.at():st.at);if(!a||!store.get('pointers',SETUP.pointers)){g.hidden=true;return}
