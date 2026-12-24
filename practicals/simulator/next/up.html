@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<title>Test for haloalkanes · Organic Chemistry Practical Simulator</title>
+<meta name="claude:search" content="A hands-on 3D organic chemistry lab simulation for molecular models, functional group tests, enzyme activity and thin layer chromatography. Students pick up droppers, bottles and test tubes, count drops, warm tubes in a water bath, and see the color change, bubbles, precipitate or silver mirror. Technique decides the result, and students must find the functional group in six unlabeled samples, A to F, as in the real practical. Realistic glassware on a dark lab bench with soft light, in the style of the Dr. NAM 3D lab videos. Also known as a lab simulator or chemistry practical.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+
+<link rel="stylesheet" href="lab.css?26"></head>
+<body>
+<div id="app" class="">
+  <section id="stage" aria-label="3D laboratory bench">
+    <img id="gl" src="up.png">
+    <div id="tip" hidden=""></div>
+    <div id="goal" hidden=""></div>
+    <div id="bar"><small id="course">Organic Chemistry · Functional group tests</small><span id="pill"><i>Test 3 of 6</i><b>Test for haloalkanes</b></span></div>
+    <img id="logo" src="../logo.png" alt="Chemistry with Dr. NAM">
+    <div id="hud"></div>
+    <div id="toast" role="status" aria-live="polite" class=""></div>
+    <div id="cam">
+      <button id="pl" aria-label="Move left. Hold to keep moving">‹<small>Move</small></button><div id="side" role="slider" tabindex="0" aria-label="Move sideways along the bench" aria-valuemin="0" aria-valuemax="100" aria-valuenow="33"><span style="left: calc(0.325 * (100% - max(128px, 44%)));">‹ Drag to move ›</span></div><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zre">Reset view</button><button id="pr" aria-label="Move right. Hold to keep moving">›<small>Move</small></button>
+    </div>
+    <button id="drop" hidden="">Put it back</button>
+    <button id="shk" hidden=""></button>
+    <div id="pad" hidden=""><button aria-label="Lower the heat">−</button><span></span><button aria-label="Raise the heat">+</button></div>
+  </section>
+  <aside id="panel" aria-label="Lab guide"><div class="top"><button class="btn" id="back">‹ All labs</button><button class="btn" id="again">Restart test</button><button class="btn" id="snd">Sound on</button></div>
+    <div class="bar"><i id="prog" style="width: 8.33333%;"></i></div><div id="now"><span class="n"><small>STEP</small>2</span><b>Add <em>2 cm³</em> of <em>ethanol</em> to a labeled test tube for each sample</b><p>Pick up the ethanol. Move over a tube in the <b>left rack</b>. Press and hold, and stop at 2.0 cm³. Do this for each tube in the left rack.</p><details><summary>Dr. NAM says: why?</summary><p>Haloalkanes do not mix with water. Ethanol mixes with both, like a friend who introduces two strangers.</p></details></div><div id="ctl"></div><div id="redos"><div class="redo"><button class="btn" id="redo">↺ Restart this step</button><button class="btn" id="prev">‹ Go back a step</button></div></div><div id="rep"></div><details><summary class="btn" style="margin-top:14px;padding-top:9px">All steps</summary><ol id="steps"><li class="ok">Put on your goggles</li><li class="on">Add 2 cm³ of ethanol to a labeled test tube for each sample</li><li class="">Add 10 drops of the appropriate sample</li><li class="">Add 2.5 cm³ of silver nitrate to a second labeled tube for each sample</li><li class="">Set up two water baths, 100 cm³ each</li><li class="">Place the tubes in the water baths</li><li class="">Warm the solutions for five minutes</li><li class="">Remove the silver nitrate tubes from the water bath</li><li class="">Pour each sample into its silver nitrate tube</li><li class="">Observe and record your results</li><li class="">Remove a sample, if you can</li><li class="">Discard all waste</li></ol></details></aside>
+  <main id="home" hidden="">
+    <div id="deck" tabindex="0" aria-label="The practicals. Scroll to move between slides." style=""><div id="deckview"><div id="slides"><article data-i="0" class="cover"><div class="pic" data-i="0"><img src="../img/cover.webp" width="1536" height="1024" alt="" draggable="false" style="--r:1.5"></div>
+   <div class="say"><h1>Organic Chemistry Practical Simulator</h1><p>Pick up the tools and do the work with your own hands. Your technique decides your result.</p><div class="acts"><button class="go" data-s="">Choose a practical</button><em class="best" role="status"></em></div><small>A practice simulation. Follow your own lab manual and the safety rules in the real lab.</small></div></article><article data-i="1" class=""><div class="pic" data-i="1"><img src="../img/models.webp" width="760" height="504" alt="" draggable="false" style="--r:1.507936507936508"></div>
+   <div class="say"><h2>Molecular models</h2><p>Molecules are not flat. Build them and see their real shapes.</p><ul><li>Join the balls with pegs</li><li>Turn the bonds</li><li>Find the isomers</li></ul><div class="acts"><button class="go" data-s="models">Start</button><button class="parts" data-p="models">All parts</button><button class="parts" data-r="models">Restart</button><em class="best" role="status"></em></div></div></article><article data-i="2" class=""><div class="pic" data-i="2"><img src="../img/groups.webp" width="760" height="504" alt="" draggable="false" style="--r:1.507936507936508"></div>
+   <div class="say"><h2>Functional group tests</h2><p>Six samples have no names. Can you find out what they are?</p><ul><li>Do six simple tests</li><li>Record every color change</li><li>Name the group in each sample</li></ul><div class="acts"><button class="go" data-s="groups">Start</button><button class="parts" data-p="groups">All parts</button><button class="parts" data-r="groups">Restart</button><em class="best" role="status"></em></div></div></article><article data-i="3" class=""><div class="pic" data-i="3"><img src="../img/enzyme.webp" width="760" height="504" alt="" draggable="false" style="--r:1.507936507936508"></div>
+   <div class="say"><h2>Enzyme activity</h2><p>Amylase cuts starch into sugar. When does it work best?</p><ul><li>Change the temperature</li><li>Change the pH</li><li>Compare the colors</li></ul><div class="acts"><button class="go" data-s="enzyme">Start</button><button class="parts" data-p="enzyme">All parts</button><button class="parts" data-r="enzyme">Restart</button><em class="best" role="status"></em></div></div></article><article data-i="4" class=""><div class="pic" data-i="4"><img src="../img/tlc.webp" width="760" height="504" alt="" draggable="false" style="--r:1.507936507936508"></div>
+   <div class="say"><h2>Thin layer chromatography</h2><p>Which painkillers are inside this tablet? The spots will tell you.</p><ul><li>Spot and run the plate</li><li>Look under UV light</li><li>Calculate the Rf values</li></ul><div class="acts"><button class="go" data-s="tlc">Start</button><button class="parts" data-p="tlc" hidden="">All parts</button><button class="parts" data-r="tlc">Restart</button><em class="best" role="status"></em></div></div></article></div></div><div id="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <header><img id="brand" src="../img/logo.webp" width="196" height="200" alt="Chemistry with Dr. NAM"><span><!--hub--><button id="all" aria-expanded="false">All practicals</button></span></header>
+    <nav id="dots" aria-label="Slides"><button data-i="0" aria-label="Organic Chemistry Practical Simulator"></button><button data-i="1" aria-label="Molecular models"></button><button data-i="2" aria-label="Functional group tests"></button><button data-i="3" aria-label="Enzyme activity"></button><button data-i="4" aria-label="Thin layer chromatography"></button></nav>
+    <div id="pz"><button id="pin" aria-label="Zoom in on the picture">+</button><button id="pout" aria-label="Zoom out of the picture">−</button></div>
+    <button id="next">Scroll to explore</button>
+    <div id="menu" hidden=""><nav id="cards" aria-label="All practicals"><h2 id="p-models">Molecular modeling of organic compounds</h2><p>Build molecules with a ball and stick kit. Turn the bonds, swap the groups, and find out which models are isomers and which are only a different shape.</p><button data-k="mol0"><u>Part 1 of 4</u><b>Know your model kit</b><span>How many bonds each ball makes</span></button><button data-k="mol1"><u>Part 2 of 4</u><b>Simple hydrocarbons</b><span>Methane, ethane, propane, butane</span></button><button data-k="mol2"><u>Part 3 of 4</u><b>Unsaturated hydrocarbon</b><span>cis and trans 2-butene</span></button><button data-k="mol3"><u>Part 4 of 4</u><b>Alkane and cycloalkane</b><span>Hexane, then the cyclohexane chair and boat</span></button><h2 id="p-groups">Functional group tests: identify the unknown samples</h2><p>You have unlabeled samples. Start with the test for carboxylic acids. When only one sample gives a positive result, put it away, so you do not waste reagents in the next tests.</p><button data-k="acid"><u>Test 1 of 6</u><b>Test for carboxylic acids</b><span>Sodium hydrogen carbonate</span><i>Start here</i></button><button data-k="alkene" class="wait"><u>Test 2 of 6</u><b>Test for unsaturated hydrocarbons</b><span>Bromine water</span><i>Opens after test 1</i></button><button data-k="halo" class="wait"><u>Test 3 of 6</u><b>Test for haloalkanes</b><span>Ethanol and silver nitrate</span><i>Opens after test 1</i></button><button data-k="alcohol" class="wait"><u>Test 4 of 6</u><b>Test for alcohols</b><span>Acidified potassium dichromate</span><i>Opens after test 1</i></button><button data-k="carbonyl" class="wait"><u>Test 5 of 6</u><b>Test for carbonyl groups</b><span>Brady's reagent</span><i>Opens after test 1</i></button><button data-k="aldehyde" class="wait"><u>Test 6 of 6</u><b>Test for aldehydes</b><span>Tollens' reagent</span><i>Opens after test 1</i></button><button data-k="results"><u>Final step</u><b>Results and answer</b><span>Your results table, and the functional group of each sample</span></button><h2 id="p-enzyme">Enzyme activity: how temperature and pH change the work of amylase</h2><p>Amylase cuts starch into maltose. Change the temperature, then the pH, and find out where the enzyme works best.</p><button data-k="enztemp"><u>Part 1 of 2</u><b>Effect of temperature</b><span>Ice bath, 37 °C and 70 °C</span></button><button data-k="enzph"><u>Part 2 of 2</u><b>Effect of pH</b><span>Acidic, neutral and alkaline</span></button><button data-k="enzres"><u>Final step</u><b>Results and conclusion</b><span>Your two result tables</span></button><h2 id="p-tlc">Thin layer chromatography (TLC): painkillers in an unknown tablet</h2><p>You get one unknown tablet. Spot it beside three known painkillers, run the plate, and find out what is inside.</p><button data-k="tlc"><u>One practical</u><b>Find the painkillers in a tablet</b><span>Spot, run, look under UV light, calculate Rf</span></button></nav><div class="two"><button class="btn" id="mode" aria-pressed="false">Pointers: off. Like the real lab</button><button class="btn" id="gfx">Picture: best</button></div></div>
+  </main>
+  
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body></html>
