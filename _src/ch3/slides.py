@@ -153,10 +153,10 @@ def build():
              "Favoured by 1° haloalkanes"]},
              {"h": "Elimination → alkene", "tone": "heat", "items": [
                  "KOH in <b>ethanol</b>, <b>hot</b>",
-                 "CH<sub>3</sub>CH<sub>2</sub>Br + OH<sup>−</sup> → CH<sub>2</sub>=CH<sub>2</sub> + H<sub>2</sub>O + Br<sup>−</sup>",
+                 "(CH<sub>3</sub>)<sub>3</sub>CBr + OH<sup>−</sup> → (CH<sub>3</sub>)<sub>2</sub>C=CH<sub>2</sub> + H<sub>2</sub>O + Br<sup>−</sup><br>2-bromo-2-methylpropane → 2‑methylpropene",
                  "H and X are removed from <b>adjacent</b> carbons (FGOB 14.9). Favoured by 3° haloalkanes",
                  "One-step (E2) or two-step via a carbocation (E1), mirroring SN2 and SN1"]}],
-         "notes": "FGOB 14.9 (elimination with a strong base); conditions and E1/E2 labels original."})
+         "notes": "FGOB 14.9 (elimination with a strong base); 3° example used because bromoethane gives mostly ethanol, with only about 1% ethene; conditions and E1/E2 labels original."})
     add({"t": "bullets", "sec": 1, "lo": LO2, "title": "SN2 in medicine: alkylating anticancer drugs",
          "items": ["<b>Nitrogen mustards</b> such as cyclophosphamide and chlorambucil contain C–Cl groups.",
                    "In the body they form a reactive group that is attacked by a nitrogen in <b>DNA</b> (on guanine): an SN2-type substitution that attaches the drug to DNA.",
@@ -232,14 +232,14 @@ def build():
          "rows": [["pentane", "72", "36", "no"], ["diethyl ether", "74", "35", "no"], ["1-butanol", "74", "117", "yes"],
                   ["propane", "44", "−42", "no"], ["dimethyl ether", "46", "−25", "no"], ["ethanol", "46", "78", "yes"]],
          "widths": [2.6, 2.2, 2.2, 3.0],
-         "caption": "Ethers boil like alkanes of similar mass. But their O can accept H-bonds <b>from water</b>, so an ether is about as soluble as its isomeric alcohol: dimethyl ether and ethanol (C<sub>2</sub>H<sub>6</sub>O) mix with water; diethyl ether and 1-butanol (C<sub>4</sub>H<sub>10</sub>O) dissolve only about 8 g/100 mL. Source: FGOB Table 14.7.1.",
+         "caption": "Ethers boil like alkanes of similar mass. But their O can accept H-bonds <b>from water</b>, so an ether can dissolve in water. In 100 mL of water at 20 °C: about 7 g of diethyl ether or 8 g of 1-butanol (both C<sub>4</sub>H<sub>10</sub>O); ethanol mixes fully, but dimethyl ether, a gas, only about 7 g at normal pressure (both C<sub>2</sub>H<sub>6</sub>O). Source: FGOB Table 14.7.1; solubilities from reference data.",
          "notes": "FGOB 14.7."})
     add({"t": "bullets", "sec": 2, "lo": LO4, "title": "Ethers in pharmacy",
-         "items": ["<b>Diethyl ether</b> was the first general anaesthetic (William Morton, Boston, 1846): wide safety margin, but highly flammable and nauseating.",
+         "items": ["<b>Diethyl ether</b> was the first general anaesthetic. Crawford Long used it in surgery in 1842; William Morton made it famous with a public demonstration in Boston in 1846. Wide safety margin, but highly flammable and nauseating.",
                    "It was replaced by halogenated ethers: <b>enflurane, isoflurane, sevoflurane</b>.",
                    "Ethers are <b>unreactive</b>, so they are good solvents for extractions in the lab.",
                    "Lab safety: diethyl ether is extremely flammable, and old bottles can form <b>explosive peroxides</b>. Date opened bottles and keep them away from flames."],
-         "notes": "FGOB 14.7 (anaesthesia history); sevoflurane and peroxide note original."})
+         "notes": "FGOB 14.7 (anaesthesia history); Long 1842 added (he published in 1849); sevoflurane and peroxide note original."})
     add({"t": "bullets", "sec": 2, "lo": LO4, "title": "Thiols: smell and disulfide bridges",
          "items": ["Thiols have strong, unpleasant smells. <b>Ethanethiol</b> is added to odourless LPG so leaks can be smelled (FGOB 14.8).",
                    "Mild oxidation joins two thiols into a <b>disulfide</b>: 2 R–SH + [O] → R–S–S–R + H<sub>2</sub>O. Reduction splits it again.",

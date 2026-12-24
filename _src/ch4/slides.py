@@ -91,7 +91,7 @@ def build():
          "notes": "Ball 15.0–15.1."})
     add({"t": "table", "sec": 1, "lo": LO1, "title": "Common and IUPAC names",
          "head": ["Formula", "Common name", "Where the name comes from", "IUPAC name"],
-         "rows": [["HCOOH", "formic acid", "ants (Latin <i>formica</i>); in ant and bee stings", "methanoic acid"],
+         "rows": [["HCOOH", "formic acid", "ants (Latin <i>formica</i>); in ant stings", "methanoic acid"],
                   ["CH<sub>3</sub>COOH", "acetic acid", "vinegar (Latin <i>acetum</i>), 4–10% acetic acid", "ethanoic acid"],
                   ["CH<sub>3</sub>CH<sub>2</sub>COOH", "propionic acid", "\"first fat\" (Greek)", "propanoic acid"],
                   ["CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>COOH", "butyric acid", "rancid butter (Latin <i>butyrum</i>)", "butanoic acid"],
@@ -99,7 +99,7 @@ def build():
                   ["C<sub>6</sub>H<sub>5</sub>COOH", "benzoic acid", "gum benzoin", "benzoic acid"]],
          "widths": [2.6, 1.9, 3.6, 2.0],
          "caption": "Pure acetic acid freezes at 16.6 °C into ice-like crystals, so it is called <b>glacial</b> acetic acid. Source: Ball 15.1.",
-         "notes": "Ball 15.1. Name origins for propionic and valeric acids are added (original)."})
+         "notes": "Ball 15.1. Bee stings removed: their pain comes mainly from melittin, not formic acid. Name origins for propionic and valeric acids are added (original)."})
     add({"t": "table", "sec": 1, "lo": LO1, "title": "Naming carboxylic acids",
          "head": ["Rule", "Example"],
          "rows": [["IUPAC: the parent is the longest chain that <b>contains the –COOH</b>. Change -e to <b>-oic acid</b>.", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CH<sub>2</sub>COOH is pentanoic acid"],
@@ -354,10 +354,10 @@ def build():
     add({"t": "figure", "pos": "top", "sec": 3, "lo": LO4, "title": "Heterocyclic amines and alkaloids",
          "fig": {"cap": "Nitrogen inside a ring: heterocyclic amines. Basic plant amines are called alkaloids (\"like alkalis\").",
                  "data": row([(mol(CAFFEINE, 220, 150), "caffeine"), (mol(NICOTINE, 200, 150), "nicotine"), (mol(MORPHINE, 230, 150), "morphine")], w=250, h=150)},
-         "items": ["<b>Caffeine</b> (coffee, tea; ~200 mg = two strong cups) blocks adenosine receptors. <b>Nicotine</b> mimics acetylcholine; ~50 mg can kill.",
+         "items": ["<b>Caffeine</b> (coffee, tea; ~200 mg = two strong cups) blocks adenosine receptors. <b>Nicotine</b> mimics acetylcholine; very toxic: 500 mg or more can kill.",
                    "<b>Morphine</b> and codeine come from the opium poppy. Other alkaloid drugs: quinine (malaria), atropine (eye drops).",
                    "Alkaloids are <b>extracted</b> from plants with dilute acid (forming water-soluble salts), then freed again by adding a base."],
-         "notes": "FGOB 16.4, 16.7; quinine and atropine added (original)."})
+         "notes": "FGOB 16.4, 16.7; nicotine dose from Mayer 2014, Arch Toxicol 88:5; quinine and atropine added (original)."})
     add({"t": "bullets", "sec": 3, "lo": LO4, "title": "Quaternary ammonium salts",
          "items": ["Four carbon groups on N give a permanent positive ion, R<sub>4</sub>N<sup>+</sup>: tetramethylammonium, (CH<sub>3</sub>)<sub>4</sub>N<sup>+</sup>.",
                    "They have no lone pair and no N–H, so they are <b>not bases</b> and stay charged at any pH.",
@@ -398,13 +398,13 @@ def build():
          "notes": "Original, based on Ball 15.13–15.16."})
     add({"t": "table", "sec": 4, "lo": LO5, "title": "Properties: high melting points, but not basic",
          "head": ["Amide", "Formula", "mp (°C)", "bp (°C)", "In water"],
-         "rows": [["formamide", "HCONH<sub>2</sub>", "2", "193", "soluble"],
+         "rows": [["formamide", "HCONH<sub>2</sub>", "2", "210", "soluble"],
                   ["acetamide", "CH<sub>3</sub>CONH<sub>2</sub>", "82", "222", "soluble"],
                   ["butyramide", "CH<sub>3</sub>CH<sub>2</sub>CH<sub>2</sub>CONH<sub>2</sub>", "115", "216", "soluble"],
                   ["benzamide", "C<sub>6</sub>H<sub>5</sub>CONH<sub>2</sub>", "132", "290", "slightly soluble"]],
          "widths": [2.4, 3.0, 1.4, 1.4, 2.2],
-         "caption": "Amides with N–H form networks of hydrogen bonds, so all simple amides except formamide are solids, and they boil far higher than alcohols. Unlike amines they are <b>not basic</b>: the N lone pair is pulled towards the C=O, so it does not accept H<sup>+</sup>. Their solutions are neutral. Source: Ball 15.14.",
-         "notes": "Ball 15.14 table; the reason amides are not basic is original."})
+         "caption": "Amides with N–H form networks of hydrogen bonds, so all simple amides except formamide are solids, and they boil far higher than alcohols. Unlike amines they are <b>not basic</b>: the N lone pair is pulled towards the C=O, so it does not accept H<sup>+</sup>. Their solutions are neutral. Source: Ball 15.14; formamide bp from NIOSH.",
+         "notes": "Ball 15.14 table, except formamide bp: Ball gives 193, NIOSH gives 210 °C (it starts to decompose); the reason amides are not basic is original."})
     add({"t": "figure", "pos": "top", "sec": 4, "lo": LO5, "title": "Making amides",
          "fig": {"cap": "Acid + ammonia or a 1° or 2° amine → amide + water (heat).",
                  "data": stack([scheme([('m', 'CC(=O)O', 'acetic acid', 130), ('+',), ('t', 'NH₃', 60), ('>', 'heat', ''), ('m', 'CC(N)=O', 'acetamide (1° amide)', 170), ('+',), ('t', 'H₂O', 60)], h=95),
