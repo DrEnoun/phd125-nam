@@ -7,8 +7,9 @@ Self-instructional materials for PHD125 Pharmaceutical Organic Chemistry (Facult
 ## Layout
 
 - `index.html` · the hub, grouped by AIMS chapter (Chapters 1–8), then "Beyond the syllabus" (x1 Nucleic Acids, x2 Lipid Metabolism, x3 VSEPR Theory)
-- `ch1/` … `ch8/` · one folder per AIMS chapter: `pre/`, `slides/`, `post/`, `tutorial/`, `game/`
+- `ch1/` … `ch8/` · one folder per AIMS chapter: `pre/`, `slides/`, `post/`, `tutorial/`, `game/`, `videos/`
 - `practicals/` · Practical Lab page; `practicals/simulator/` is the Organic Chemistry Practical Simulator for Practical 2 (no course name inside, so the same link can be opened or embedded in any course; samples and tests are set in its `js/settings.js`)
+- `js/videos.js` · the video list for every chapter (YouTube links; a subchapter can hold several parts)
 - `x1/` … `x3/` · extras: `slides/`, `tutorial/`, `game/` only
 - `downloads/` · printable PDFs (student pages followed by the answer key)
 - `js/`, `img/`, `leaderboard/` · shared with PHD115, renamed for PHD125 (storage keys use `phd125:` and `nam125:` so the two hubs never mix on the same browser)
@@ -32,6 +33,12 @@ python3 -I _src/build_pdfs.py ch1       # printable PDFs
 ```
 
 To switch on a chapter in the hub, give its activities paths in `_src/hub_chapters.js` and rebuild the hub.
+
+## Adding a video
+
+Open `js/videos.js` and put the video next to its number, for example `'2.1':'https://youtu.be/XXXXXXXXXXX',` or `'2.1':'videos/2.1.mp4',` (with `videos/2.1.jpg` as its cover picture). Practicals are `P1` to `P4`. Empty quotes show "coming soon". Nothing needs to be rebuilt.
+
+`python3 -I _src/build_videos.py` rebuilds the pages only when a subchapter or practical name changes.
 
 ## Sources and licence
 

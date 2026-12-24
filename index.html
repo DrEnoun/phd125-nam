@@ -6,6 +6,7 @@
 <title>PHD125 Study Hub · Chemistry with Dr. NAM</title>
 <script src="js/track.js"></script>
 <script src="js/brand.js"></script>
+<script src="js/videos.js"></script>
 <style>
 :root{--ink:#1B2A41;--muted:#56657A;--paper:#F2F6F9;--card:#fff;--line:#D7E0E8;--cold:#2F6F9F;--cold-soft:#E1EEF7;--heat:#B86E00;--heat-soft:#FBEFD9;--ok:#2E7D4F;--ok-soft:#E3F3E9;color-scheme:light}
 *{box-sizing:border-box}
@@ -102,6 +103,8 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--heat);outline-offse
 .lab.practical .pic{flex:none;width:186px;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block}
 .lab.practical .txt{flex:1 1 300px}
 @media (max-width:640px){.lab.practical .pic{width:100%}}
+.path li{flex-basis:130px}
+.acts{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .draft{background:#EAF2F8;border:1px solid #9CC1DD;color:#1B3A55;border-radius:12px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
 </style>
 </head>
@@ -124,6 +127,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--heat);outline-offse
  <li><span class="n">3</span><b>After class</b>check your understanding</li>
  <li><span class="n">4</span><b>Tutorial</b>exam-style practice</li>
  <li><span class="n">5</span><b>Game</b>quick-fire revision</li>
+ <li><span class="n">6</span><b>Videos</b>watch and replay</li>
 </ol>
 
 <section class="card lab portal" aria-labelledby="portalTitle">
@@ -191,7 +195,8 @@ const ACTS=[
  {k:'slides',name:'Slides',     desc:'The complete lecture, organised by subchapter: figures, worked examples and quick checks.'},
  {k:'post', name:'After class', desc:'Questions and a pharmacy scenario to check your understanding.'},
  {k:'tut',  name:'Tutorial',    desc:'Exam-style questions with hints and full worked solutions.'},
- {k:'game', name:'Game',        desc:'A timed quick-fire game that shows which outcomes to revise.'}
+ {k:'game', name:'Game',        desc:'A timed quick-fire game that shows which outcomes to revise.'},
+ {k:'video',name:'Videos',      desc:'Short videos by Dr. NAM, one for each subchapter.'}
 ];
 // ---- Cute 3D icons per chapter (inline SVG; ids get a suffix so each copy has its own gradients)
 const ICON=(()=>{
@@ -257,23 +262,23 @@ const EXTRA=['slides','tut','game'];
 const TOPICS=[
  {code:'ch1',label:'Chapter 1',title:'Introduction to Organic Molecule',blurb:'What makes carbon special, how to draw organic molecules, functional groups, and organic chemistry in pharmacy and everyday life.',
   subs:[['s1','1.1 What is organic chemistry'],['s2','1.2 Features of organic compounds'],['s3','1.3 Drawing organic molecules'],['s4','1.4 Functional groups'],['s5','1.5 Pharmacy and everyday life']],
-  a:{pre:'ch1/pre/',slides:'ch1/slides/',post:'ch1/post/',tut:'ch1/tutorial/',game:'ch1/game/'}},
+  a:{pre:'ch1/pre/',slides:'ch1/slides/',post:'ch1/post/',tut:'ch1/tutorial/',game:'ch1/game/',video:'ch1/videos/'}},
  {code:'ch2',label:'Chapter 2',title:'Saturated and Unsaturated Hydrocarbons',blurb:'Alkanes, alkenes, alkynes and aromatic compounds: naming, isomers, properties and reactions.',
   subs:[['s1','2.1 Alkanes'],['s2','2.2 Alkenes, Alkynes & Aromatics']],
-  a:{pre:'ch2/pre/',slides:'ch2/slides/',post:'ch2/post/',tut:'ch2/tutorial/',game:'ch2/game/'}},
+  a:{pre:'ch2/pre/',slides:'ch2/slides/',post:'ch2/post/',tut:'ch2/tutorial/',game:'ch2/game/',video:'ch2/videos/'}},
  {code:'ch3',label:'Chapter 3',title:'Organic Compounds that Contain Oxygen and Sulphur',blurb:'Alcohols and phenols, ethers and thiols, aldehydes and ketones.',
   subs:[['s1','3.1 Alcohols'],['s2','3.2 Ethers & Thiols'],['s3','3.3 Aldehydes & Ketones']],
-  a:{pre:'ch3/pre/',slides:'ch3/slides/',post:'ch3/post/',tut:'ch3/tutorial/',game:'ch3/game/'}},
+  a:{pre:'ch3/pre/',slides:'ch3/slides/',post:'ch3/post/',tut:'ch3/tutorial/',game:'ch3/game/',video:'ch3/videos/'}},
  {code:'ch4',label:'Chapter 4',title:'Carboxylic Acid, Ester, Amines, Amide',blurb:'Acids and bases of organic chemistry and their derivatives, with the drugs that contain them.',
-  subs:[['s1','4.1 Carboxylic Acids'],['s2','4.2 Esters'],['s3','4.3 Amines'],['s4','4.4 Amides']],a:{pre:'ch4/pre/',slides:'ch4/slides/',post:'ch4/post/',tut:'ch4/tutorial/',game:'ch4/game/'}},
+  subs:[['s1','4.1 Carboxylic Acids'],['s2','4.2 Esters'],['s3','4.3 Amines'],['s4','4.4 Amides']],a:{pre:'ch4/pre/',slides:'ch4/slides/',post:'ch4/post/',tut:'ch4/tutorial/',game:'ch4/game/',video:'ch4/videos/'}},
  {code:'ch5',label:'Chapter 5',title:'Carbohydrates',blurb:'Chirality, monosaccharides, cyclic sugars, their reactions, disaccharides and polysaccharides.',
-  subs:[['s1','5.1 Introduction'],['s2','5.2 Monosaccharides'],['s3','5.3 Cyclic Forms'],['s4','5.4 Reactions'],['s5','5.5 Disaccharides'],['s6','5.6 Polysaccharides']],a:{pre:'ch5/pre/',slides:'ch5/slides/',post:'ch5/post/',tut:'ch5/tutorial/',game:'ch5/game/'}},
+  subs:[['s1','5.1 Introduction'],['s2','5.2 Monosaccharides'],['s3','5.3 Cyclic Forms'],['s4','5.4 Reactions'],['s5','5.5 Disaccharides'],['s6','5.6 Polysaccharides']],a:{pre:'ch5/pre/',slides:'ch5/slides/',post:'ch5/post/',tut:'ch5/tutorial/',game:'ch5/game/',video:'ch5/videos/'}},
  {code:'ch6',label:'Chapter 6',title:'Lipids',blurb:'Fatty acids, waxes, fats and oils, phospholipids, cell membranes and steroids.',
-  subs:[['s1','6.1 Introduction'],['s2','6.2 Fatty Acids'],['s3','6.3 Waxes'],['s4','6.4 Triacylglycerols'],['s5','6.5 Hydrolysis'],['s6','6.6 Phospholipids'],['s7','6.7 Cell Membranes'],['s8','6.8 Steroids']],a:{pre:'ch6/pre/',slides:'ch6/slides/',post:'ch6/post/',tut:'ch6/tutorial/',game:'ch6/game/'}},
+  subs:[['s1','6.1 Introduction'],['s2','6.2 Fatty Acids'],['s3','6.3 Waxes'],['s4','6.4 Triacylglycerols'],['s5','6.5 Hydrolysis'],['s6','6.6 Phospholipids'],['s7','6.7 Cell Membranes'],['s8','6.8 Steroids']],a:{pre:'ch6/pre/',slides:'ch6/slides/',post:'ch6/post/',tut:'ch6/tutorial/',game:'ch6/game/',video:'ch6/videos/'}},
  {code:'ch7',label:'Chapter 7',title:'Amino Acids, Proteins and Enzymes',blurb:'Amino acids, peptides, protein structure, and how enzymes work and are inhibited by drugs.',
-  subs:[['s1','7.1 Introduction'],['s2','7.2 Amino Acids'],['s3','7.3 Acid–Base Behaviour'],['s4','7.4 Peptides'],['s5','7.5 Proteins'],['s6','7.6 Hydrolysis and Denaturation'],['s7','7.7 Enzymes']],a:{pre:'ch7/pre/',slides:'ch7/slides/',post:'ch7/post/',tut:'ch7/tutorial/',game:'ch7/game/'}},
+  subs:[['s1','7.1 Introduction'],['s2','7.2 Amino Acids'],['s3','7.3 Acid–Base Behaviour'],['s4','7.4 Peptides'],['s5','7.5 Proteins'],['s6','7.6 Hydrolysis and Denaturation'],['s7','7.7 Enzymes']],a:{pre:'ch7/pre/',slides:'ch7/slides/',post:'ch7/post/',tut:'ch7/tutorial/',game:'ch7/game/',video:'ch7/videos/'}},
  {code:'ch8',label:'Chapter 8',title:'Application of Chromatographic Methods in Pharmaceutical Analysis',blurb:'Principles of chromatography, stationary and mobile phases, TLC, ion exchange, HPLC and GC in pharmacy.',
-  subs:[['s1','8.1 Introduction'],['s2','8.2 Basic Principles'],['s3','8.3 Stationary and Mobile Phases'],['s4','8.4 Thin Layer Chromatography'],['s5','8.5 Ion-Exchange Chromatography'],['s6','8.6 HPLC'],['s7','8.7 Gas Chromatography'],['s8','8.8 Applications in Pharmaceutical Analysis']],a:{pre:'ch8/pre/',slides:'ch8/slides/',post:'ch8/post/',tut:'ch8/tutorial/',game:'ch8/game/'}},
+  subs:[['s1','8.1 Introduction'],['s2','8.2 Basic Principles'],['s3','8.3 Stationary and Mobile Phases'],['s4','8.4 Thin Layer Chromatography'],['s5','8.5 Ion-Exchange Chromatography'],['s6','8.6 HPLC'],['s7','8.7 Gas Chromatography'],['s8','8.8 Applications in Pharmaceutical Analysis']],a:{pre:'ch8/pre/',slides:'ch8/slides/',post:'ch8/post/',tut:'ch8/tutorial/',game:'ch8/game/',video:'ch8/videos/'}},
  {code:'x1',label:'Extra',extra:true,only:EXTRA,title:'Nucleic Acids',blurb:'DNA and RNA: structure, base pairing, replication and protein synthesis.',a:{}},
  {code:'x2',label:'Extra',extra:true,only:EXTRA,title:'Lipid Metabolism',blurb:'How the body digests, transports, burns and builds fats.',a:{}},
  {code:'x3',label:'Extra',extra:true,only:EXTRA,title:'VSEPR Theory',blurb:'Why molecules have the shapes they do, from methane to drug molecules.',a:{},
@@ -282,10 +287,16 @@ const TOPICS=[
 
 // ---- Rendering (by chapter, grouped under AIMS chapters; extras last)
 const esc=s=>s.replace(/&(?!amp;)/g,'&amp;');
+// Videos: which subchapters have one (js/videos.js) and which were watched on this device
+function vidStatus(code){const t=TOPICS.find(x=>x.code===code),V=window.NAMVIDEOS||{},have=((t&&t.subs)||[]).map(s=>s[1].split(' ')[0]).flatMap(n=>Array.isArray(V[n])?V[n].map((_,i)=>n+'-'+(i+1)):V[n]?[n]:[]);
+ if(!have.length)return{txt:'Coming soon',cls:'',pct:0};
+ const seen=(LS.get('phd125:'+code+':video')||{}).seen||[],n=have.filter(x=>seen.includes(x)).length;
+ if(!n)return{txt:have.length+(have.length>1?' videos':' video')+' ready',cls:'',pct:0};
+ return n===have.length?{txt:'Watched '+n+'/'+n+' ✓',cls:'done',pct:100}:{txt:n+'/'+have.length+' watched',cls:'prog',pct:Math.round(100*n/have.length)}}
 const actsOf=t=>ACTS.filter(A=>(t.only||ACTS.map(a=>a.k)).includes(A.k));
 function goEl(t,A){const path=t.a[A.k];if(!path)return `<span class="go"><span class="t">${A.name}</span><span class="st">Coming soon</span></span>`;
  const s=status(t.code,A.k);return `<a class="go" href="${path}" data-t="${t.code}" data-a="${A.k}"><span class="t">${A.name}</span><span class="st ${s.cls}">${s.txt}</span></a>`}
-function card(t){const av=actsOf(t).filter(A=>t.a[A.k]);const pct=av.length?Math.round(av.reduce((s,A)=>s+status(t.code,A.k).pct,0)/av.length):0;
+function card(t){const av=actsOf(t).filter(A=>t.a[A.k]&&A.k!=='video'); /* videos keep their own count, so new videos never lower a student's bar */ const pct=av.length?Math.round(av.reduce((s,A)=>s+status(t.code,A.k).pct,0)/av.length):0;
  const subs=t.subs?`<ul class="subs">${t.subs.map(([id,name])=>t.a.slides?`<li><a href="${t.a.slides}#${id}" data-t="${t.code}" data-a="slides">${name}</a></li>`:`<li><a aria-disabled="true" style="pointer-events:none">${name}</a></li>`).join('')}</ul>`:'';
  return `<article class="card topic${av.length?'':' soon'}" id="${t.code}" style="${tc(t.code)}"><div class="th"><span class="ico">${ICON(t.code)}</span><div><span class="tag">${t.label}</span><h3>${esc(t.title)}</h3></div></div>
   <p class="b">${t.blurb}</p>${subs}${av.length?`<div class="bar" aria-label="Progress ${pct}%"><i style="width:${pct}%"></i></div>`:''}
@@ -301,7 +312,7 @@ function renderCont(){const l=LS.get('phd125:last');const el=document.getElement
  el.hidden=false;el.innerHTML=`<div><p><b>Continue where you left off</b></p><p>${t.label} · ${esc(t.title)} · ${A.name}</p><small>${status(t.code,A.k).txt}</small></div><a class="btn" href="${t.a[A.k]}" data-t="${t.code}" data-a="${A.k}">Continue</a>`}
 // ---- Progress (saved per device)
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function status(code,act){const p=LS.get('phd125:'+code+':'+act);if(!p)return{txt:'Not started',cls:'',pct:0};
+function status(code,act){if(act==='video')return vidStatus(code);const p=LS.get('phd125:'+code+':'+act);if(!p)return{txt:'Not started',cls:'',pct:0};
  if(act==='slides'){const pct=Math.min(100,Math.round(100*(p.max||0)/(p.total||1)));return pct>=100?{txt:'Viewed all ✓',cls:'done',pct:100}:{txt:pct+'% viewed',cls:'prog',pct}}
  if(p.done)return{txt:(p.best!=null?'Best '+p.best+(p.total?'/'+p.total:''):'Done')+' ✓',cls:'done',pct:100};
  return{txt:'In progress',cls:'prog',pct:50}}

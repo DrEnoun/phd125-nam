@@ -31,6 +31,8 @@ extra_css = """
 .lab.practical .pic{flex:none;width:186px;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;display:block}
 .lab.practical .txt{flex:1 1 300px}
 @media (max-width:640px){.lab.practical .pic{width:100%}}
+.path li{flex-basis:130px}
+.acts{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 .draft{background:#EAF2F8;border:1px solid #9CC1DD;color:#1B3A55;border-radius:12px;padding:10px 14px;font-size:.88rem;margin:0 0 14px}
 """
 tail = t[t.index('// ---- Progress'):]
@@ -59,6 +61,7 @@ body = r"""</style>
  <li><span class="n">3</span><b>After class</b>check your understanding</li>
  <li><span class="n">4</span><b>Tutorial</b>exam-style practice</li>
  <li><span class="n">5</span><b>Game</b>quick-fire revision</li>
+ <li><span class="n">6</span><b>Videos</b>watch and replay</li>
 </ol>
 
 <section class="card lab portal" aria-labelledby="portalTitle">
@@ -119,10 +122,16 @@ body = r"""</style>
 """ + chapters_js + r"""
 // ---- Rendering (by chapter, grouped under AIMS chapters; extras last)
 const esc=s=>s.replace(/&(?!amp;)/g,'&amp;');
+// Videos: which subchapters have one (js/videos.js) and which were watched on this device
+function vidStatus(code){const t=TOPICS.find(x=>x.code===code),V=window.NAMVIDEOS||{},have=((t&&t.subs)||[]).map(s=>s[1].split(' ')[0]).flatMap(n=>Array.isArray(V[n])?V[n].map((_,i)=>n+'-'+(i+1)):V[n]?[n]:[]);
+ if(!have.length)return{txt:'Coming soon',cls:'',pct:0};
+ const seen=(LS.get('phd125:'+code+':video')||{}).seen||[],n=have.filter(x=>seen.includes(x)).length;
+ if(!n)return{txt:have.length+(have.length>1?' videos':' video')+' ready',cls:'',pct:0};
+ return n===have.length?{txt:'Watched '+n+'/'+n+' ✓',cls:'done',pct:100}:{txt:n+'/'+have.length+' watched',cls:'prog',pct:Math.round(100*n/have.length)}}
 const actsOf=t=>ACTS.filter(A=>(t.only||ACTS.map(a=>a.k)).includes(A.k));
 function goEl(t,A){const path=t.a[A.k];if(!path)return `<span class="go"><span class="t">${A.name}</span><span class="st">Coming soon</span></span>`;
  const s=status(t.code,A.k);return `<a class="go" href="${path}" data-t="${t.code}" data-a="${A.k}"><span class="t">${A.name}</span><span class="st ${s.cls}">${s.txt}</span></a>`}
-function card(t){const av=actsOf(t).filter(A=>t.a[A.k]);const pct=av.length?Math.round(av.reduce((s,A)=>s+status(t.code,A.k).pct,0)/av.length):0;
+function card(t){const av=actsOf(t).filter(A=>t.a[A.k]&&A.k!=='video'); /* videos keep their own count, so new videos never lower a student's bar */ const pct=av.length?Math.round(av.reduce((s,A)=>s+status(t.code,A.k).pct,0)/av.length):0;
  const subs=t.subs?`<ul class="subs">${t.subs.map(([id,name])=>t.a.slides?`<li><a href="${t.a.slides}#${id}" data-t="${t.code}" data-a="slides">${name}</a></li>`:`<li><a aria-disabled="true" style="pointer-events:none">${name}</a></li>`).join('')}</ul>`:'';
  return `<article class="card topic${av.length?'':' soon'}" id="${t.code}" style="${tc(t.code)}"><div class="th"><span class="ico">${ICON(t.code)}</span><div><span class="tag">${t.label}</span><h3>${esc(t.title)}</h3></div></div>
   <p class="b">${t.blurb}</p>${subs}${av.length?`<div class="bar" aria-label="Progress ${pct}%"><i style="width:${pct}%"></i></div>`:''}
@@ -141,7 +150,10 @@ function renderCont(){const l=LS.get('phd125:last');const el=document.getElement
 # Keep the template's progress/status helpers but drop its own render functions (replaced above).
 prog = tail
 cut = prog.index('const esc=')
-helpers = prog[:cut]
+helpers = prog[:cut].replace('function status(code,act){', "function status(code,act){if(act==='video')return vidStatus(code);")
+assert 'vidStatus(code)' in helpers
+head = head.replace('<script src="js/brand.js"></script>', '<script src="js/brand.js"></script>\n<script src="js/videos.js"></script>')
+assert 'js/videos.js' in head
 rest = prog[prog.index('function view('):]
 rest = rest.replace("try{localStorage.setItem('phd125:view',t?'topic':'act')}catch(e){}", "try{localStorage.setItem('phd125:view',t?'topic':'act')}catch(e){}")
 out = head + extra_css + body + helpers + rest
