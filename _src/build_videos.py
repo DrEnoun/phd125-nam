@@ -28,5 +28,5 @@ for m in re.finditer(r"\{code:'(ch\d)',label:'([^']+)',title:'([^']+)'.*?subs:\[
     assert items, code
     page(ROOT / code / 'videos/index.html', UP='../../', BACK=f'../../#{code}', TOPIC=code, C=tc[code][0], S=tc[code][1],
          TITLE=esc(f'Videos · {title}'), KICK=esc(f'PHD125 · {label} · Videos'), H1=esc(title),
-         SUB='One short video for each subchapter. Watch, pause and replay as often as you like.',
+         SUB='Short videos for each subchapter. Watch, pause and replay as often as you like.',
          SLOTS='\n'.join(slot(n, sid, n, name, link=f'<a href="../slides/#{sid}">Open the {n} slides</a>') for sid, n, name in items))
