@@ -64,7 +64,7 @@ def build():
          "items": ["Carbohydrates are <b>polyhydroxy aldehydes or ketones</b>, or compounds that can be hydrolysed to them. They contain only C, H and O.",
                    "The name comes from \"carbon hydrate\": glucose, C<sub>6</sub>H<sub>12</sub>O<sub>6</sub>, looks like C<sub>6</sub>(H<sub>2</sub>O)<sub>6</sub>. (It contains no water molecules.)",
                    "Plants make them by <b>photosynthesis</b>: 6 CO<sub>2</sub> + 6 H<sub>2</sub>O + 686 kcal (sunlight) → C<sub>6</sub>H<sub>12</sub>O<sub>6</sub> + 6 O<sub>2</sub>.",
-                   "Uses: energy (food), structure (cellulose in plants), parts of nucleic acids, proteins and lipids; cotton, paper and wood. They are about 60–65% of the average diet."],
+                   "Uses: energy (food), structure (cellulose in plants), parts of nucleic acids, proteins and lipids; cotton, paper and wood. They give more than half of the energy in the average diet."],
          "notes": "Ball 16.1."})
     add({"t": "figure", "pos": "top", "sec": 1, "lo": LO1, "title": "Classifying carbohydrates by size",
          "fig": {"cap": "All higher saccharides can be hydrolysed back to monosaccharides.",
@@ -163,7 +163,7 @@ def build():
     add({"t": "table", "sec": 2, "lo": LO2, "title": "Glucose, galactose, fructose",
          "head": ["Sugar", "Also called", "Where you meet it"],
          "rows": [["<b>D-glucose</b>", "dextrose, blood sugar, corn sugar", "the most abundant sugar; fuel for every cell. Normal blood level 70–105 mg/dL. IV dextrose 5% (D5W) drips"],
-                  ["<b>D-galactose</b>", "\"brain sugar\"", "not free in nature; comes from lactose (milk). Part of glycolipids in the brain and nerve myelin"],
+                  ["<b>D-galactose</b>", "\"brain sugar\"", "rarely found free in nature; comes from lactose (milk). Part of glycolipids in the brain and nerve myelin"],
                   ["<b>D-fructose</b>", "levulose, fruit sugar", "honey (~40%) and fruit. The sweetest sugar: 1.7 times sweeter than sucrose"]],
          "widths": [2.0, 3.0, 5.4],
          "caption": "Source: Ball 16.3; FGOB 20.4. IV dextrose added.",
@@ -190,7 +190,7 @@ def build():
                  "data": scheme([('m', GLU_OPEN, 'D-glucose (open chain)', 280), ('>', 'C5–OH adds to C1=O', ''), ('m', 'OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O', 'β-D-glucose (ring)', 240)], h=160)},
          "items": ["Sugars with 5 or more carbons form rings in water, because <b>5- and 6-membered rings</b> are the most stable.",
                    "Glucose: C5–OH + C1 aldehyde → a <b>six-membered ring</b> (5 C + 1 O), called a <b>pyranose</b>.",
-                   "Fructose: C5–OH + C2 ketone → a <b>five-membered ring</b> (4 C + 1 O), a <b>furanose</b>.",
+                   "Fructose: C5–OH + C2 ketone can give a <b>five-membered ring</b> (4 C + 1 O), a <b>furanose</b>.",
                    "C1 (C2 in fructose) becomes the <b>anomeric carbon</b>: a new chiral carbon carrying a new –OH."],
          "notes": "FGOB 20.3; pyranose/furanose names original."})
     add({"t": "figure", "pos": "leftwide", "sec": 3, "lo": LO3, "title": "Haworth projections",
@@ -216,7 +216,7 @@ def build():
          "side": {"h": "Why more β?", "body": "In β-glucose every bulky group (–OH and –CH<sub>2</sub>OH) can sit in the roomier positions of the ring, so it is slightly more stable."},
          "notes": "FGOB 20.3; Ball 16.4. Side box original."})
     add({"t": "figure", "pos": "top", "sec": 3, "lo": LO3, "title": "Other rings: galactose, fructose, ribose",
-         "fig": {"cap": "Galactose differs from glucose only at C4 (OH up). Fructose and ribose form five-membered (furanose) rings.",
+         "fig": {"cap": "Galactose differs from glucose only at C4 (OH up). Fructose and ribose can form five-membered (furanose) rings.",
                  "data": haworth_row([(GAL('b'), 'pyr', 'β-D-galactose'), (FRU('b'), 'fur', 'β-D-fructose'), (RIB('b'), 'fur', 'β-D-ribose')], w=270)},
          "items": ["In fructose the anomeric carbon is <b>C2</b>, which carries both the anomeric –OH and C1 (a CH<sub>2</sub>OH).",
                    "β-D-Ribose (and 2-deoxyribose, with no –OH on C2) are the sugars in RNA and DNA (Beyond the syllabus: Nucleic Acids)."],
@@ -248,7 +248,7 @@ def build():
     add({"t": "bullets", "sec": 4, "lo": LO4, "title": "Testing for glucose: then and now",
          "items": ["<b>Clinitest</b> tablets for urine sugar contain Cu<sup>2+</sup> (Benedict's chemistry): green = very little sugar; brick-red = more than 2 g/100 mL (Ball 16.5).",
                    "Benedict's reacts with <b>any</b> reducing sugar, so lactose or galactose also give a positive result.",
-                   "Modern <b>glucometer strips</b> use the enzyme <b>glucose oxidase</b>, which oxidises only glucose (to gluconic acid and H<sub>2</sub>O<sub>2</sub>); the strip turns this into an electric signal.",
+                   "Many modern <b>glucometer strips</b> use the enzyme <b>glucose oxidase</b>, which is very selective for glucose (it makes gluconic acid and H<sub>2</sub>O<sub>2</sub>); the strip turns this into an electric signal.",
                    "Normal fasting blood glucose is about 70–105 mg/dL (3.9–5.8 mmol/L)."],
          "notes": "Ball 16.5 (Clinitest); FGOB 20.4 (range). Glucose oxidase and mmol/L conversion are original."})
     add({"t": "figure", "pos": "top", "sec": 4, "lo": LO4, "title": "Reduction: sugar alcohols",
@@ -298,7 +298,7 @@ def build():
          "items": ["D-galactose + D-glucose joined by a <b>β-1,4-glycosidic</b> linkage. Glucose's anomeric –OH is free → <b>reducing sugar</b>.",
                    "\"Milk sugar\": human milk about 7.5%, cow's milk about 4.5%. Only about one-sixth as sweet as sucrose.",
                    "Hydrolysed by the enzyme <b>lactase</b>. Bacteria ferment lactose to lactic acid, which sours milk.",
-                   "<b>Pharmacy</b>: lactose is the most common <b>tablet filler</b> (diluent)."],
+                   "<b>Pharmacy</b>: lactose is one of the most common <b>tablet fillers</b> (diluents)."],
          "notes": "Ball 16.6. Tablet filler original."})
     add({"t": "two", "sec": 5, "lo": LO5, "title": "Lactose intolerance and galactosemia",
          "lead": "Two different problems, both about lactose and galactose.",
@@ -377,7 +377,7 @@ def build():
     add({"t": "figure", "pos": "top", "sec": 6, "lo": LO5, "title": "α-1,4 versus β-1,4: starch versus cellulose",
          "fig": {"cap": "In cellulose each glucose is turned over relative to the next, which gives straight chains.",
                  "data": row([(disaccharide(GLC('a'), GLC('a'), 'a', labels=('α-glucose', 'glucose')), "α-1,4: starch, glycogen"), (disaccharide(GLC('b'), GLC('b'), 'b', labels=('β-glucose', 'glucose')), "β-1,4: cellulose")], w=430, h=215)},
-         "items": ["Same glucose units, different link. Our <b>amylases</b> break α-1,4 links but <b>no human enzyme breaks β-1,4</b>.",
+         "items": ["Same glucose units, different link. Our <b>amylases</b> break α-1,4 links but <b>no human enzyme breaks the β-1,4 links of cellulose</b>.",
                    "That is why we digest rice but not grass or cotton."],
          "notes": "FGOB 20.3, 20.7."})
     add({"t": "two", "sec": 6, "lo": LO5, "title": "Glycogen and cellulose",
@@ -385,19 +385,19 @@ def build():
          "cols": [{"h": "Glycogen: animal starch", "tone": "cold", "items": [
              "Like amylopectin, but <b>more branched</b> (every 8–12 units) with shorter branches",
              "Stored in <b>liver</b> (4–8% of its weight) and <b>muscle</b>; about 70% of the total is in muscle",
-             "Used up in the first day of fasting to keep blood glucose steady",
+             "<b>Liver</b> glycogen keeps blood glucose steady in fasting; most is used up in about the first day",
              "Iodine: red-brown"]},
              {"h": "Cellulose: plant structure", "tone": "heat", "items": [
                  "<b>Unbranched</b>, <b>β-1,4</b> links: straight chains",
                  "Neighbouring chains <b>hydrogen bond</b> into strong fibres: insoluble in water",
                  "The most abundant carbohydrate: cotton ~95%, wood ~50%. No iodine colour",
-                 "Cows and termites digest it only with the help of microbes that make <b>cellulase</b>"]}],
+                 "Cows digest it only with the help of microbes that make <b>cellulase</b>; termites also get help from microbes"]}],
          "notes": "FGOB 20.7."})
     add({"t": "table", "sec": 6, "lo": LO5, "title": "Polysaccharides in the pharmacy",
          "head": ["Material", "Made from", "Use"],
          "rows": [["starch (maize, potato)", "starch", "tablet <b>disintegrant</b> (swells and breaks the tablet) and binder"],
                   ["dextrins", "partly hydrolysed starch", "binders for tablets and pills, adhesives on labels (FGOB 20.7)"],
-                  ["microcrystalline cellulose (MCC)", "cellulose", "the most common tablet filler and binder"],
+                  ["microcrystalline cellulose (MCC)", "cellulose", "one of the most common tablet fillers and binders"],
                   ["methylcellulose, HPMC, CMC", "cellulose with –OH groups converted to ethers", "tablet coatings, capsule shells (vegetarian), bulk laxatives, artificial tears"],
                   ["dextran", "bacterial glucose polymer", "IV plasma expander"],
                   ["heparin", "sulfated polysaccharide", "injectable anticoagulant"]],
@@ -410,7 +410,7 @@ def build():
          "why": "Iodine fits inside the amylose helix. Glycogen and amylopectin give red-brown; cellulose gives no colour.", "notes": "Answer A."})
     add({"t": "check", "sec": 6, "lo": LO5, "title": "Quick check",
          "q": "Humans cannot digest cellulose because:",
-         "opts": ["we have no enzyme that hydrolyses β-1,4-glycosidic bonds", "cellulose contains fructose", "cellulose is a reducing sugar", "cellulose has α-1,6 branches"], "ans": 0,
+         "opts": ["we have no enzyme that hydrolyses the β-1,4-glycosidic bonds of cellulose", "cellulose contains fructose", "cellulose is a reducing sugar", "cellulose has α-1,6 branches"], "ans": 0,
          "why": "Amylases only break α links.", "notes": "Answer A."})
 
     # ================= wrap-up =================
