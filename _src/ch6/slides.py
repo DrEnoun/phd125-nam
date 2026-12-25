@@ -402,9 +402,9 @@ def build():
          "notes": "FGOB 23.6."})
     add({"t": "figure", "pos": "top", "sec": 8, "lo": LO5, "title": "Cholesterol",
          "fig": {"cap": "Cholesterol: the steroid nucleus with an –OH on ring A, a C=C in ring B and a hydrocarbon tail.",
-                 "data": shown(mol(CHOLESTEROL, 600, 260), 438, 190)},
-         "items": ["The most abundant steroid in the body (about 35 g). Plants have very little. Most of it is in <b>cell membranes</b>.",
-                   "The starting material for <b>bile acids</b> and <b>steroid hormones</b>. Its relative 7-dehydrocholesterol gives <b>vitamin D</b>.",
+                 "data": shown(mol(CHOLESTEROL, 600, 260), 346, 150)},
+         "items": ["The most abundant steroid in the body (about 35 g), mostly in <b>cell membranes</b>. Plants have very little.",
+                   "The starting material for <b>bile acids</b> and <b>steroid hormones</b>. Its relative 7-dehydrocholesterol gives <b>vitamin&nbsp;D</b>.",
                    "The body makes about 1 g a day, partly in the liver; we also eat it in animal foods. Cholesterol can precipitate in the gallbladder as <b>gallstones</b> (Greek <i>chole</i>, bile + <i>stereos</i>, solid)."],
          "notes": "FGOB 23.6."})
     add({"t": "two", "sec": 8, "lo": LO5, "title": "Cholesterol, lipoproteins and heart disease",
