@@ -5,9 +5,20 @@ Original material by Dr. NAM (FGOB 14.10, 20.1 and 20.2 are empty placeholders):
 racemic mixtures, chiral drugs), pyranose and furanose, the reactions of monosaccharides beyond the Benedict's test
 (sugar alcohols, glycosides, phosphate esters, amino sugars), and the pharmacy links (excipients, glucose meters,
 mannitol, digoxin, heparin, dextran). Fischer and Haworth projections are drawn by _src/sugars.py."""
+import base64
+import re
 from figs import mol, row, scheme, stack
 from sugars import (fischer, fischer_row, haworth, haworth_row, disaccharide, sucrose, GLC, GAL, FRU, RIB,
                     D_GLUCOSE, D_GALACTOSE, D_FRUCTOSE, D_RIBOSE, L_GLUCOSE, D_GLYC, L_GLYC)
+
+def trim(uri, view_h, show_h):
+    """Cut the empty strip under a drawing and show it show_h pixels high, so the text below fits."""
+    svg = base64.b64decode(uri.split(',', 1)[1]).decode()
+    w = int(re.search(r'width="(\d+)"', svg)[1])
+    svg = re.sub(r'width="\d+" height="\d+" viewBox="0 0 \d+ \d+"',
+                 f'width="{round(w * show_h / view_h)}" height="{show_h}" viewBox="0 0 {w} {view_h}"', svg, count=1)
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
+
 
 LO1, LO2, LO3, LO4, LO5 = 'CH5-LO1', 'CH5-LO2', 'CH5-LO3', 'CH5-LO4', 'CH5-LO5'
 
@@ -294,7 +305,7 @@ def build():
          "notes": "FGOB 20.6; Ball 16.6."})
     add({"t": "figure", "pos": "top", "sec": 5, "lo": LO5, "title": "Lactose: galactose β(1→4) glucose",
          "fig": {"cap": "The bond from C1 of galactose points up (β) to C4 of glucose.",
-                 "data": disaccharide(GAL('b'), GLC('b'), 'b', labels=('β-D-galactose', 'D-glucose'))},
+                 "data": trim(disaccharide(GAL('b'), GLC('b'), 'b', labels=('β-D-galactose', 'D-glucose')), 228, 180)},
          "items": ["D-galactose + D-glucose joined by a <b>β-1,4-glycosidic</b> linkage. Glucose's anomeric –OH is free → <b>reducing sugar</b>.",
                    "\"Milk sugar\": human milk about 7.5%, cow's milk about 4.5%. Only about one-sixth as sweet as sucrose.",
                    "Hydrolysed by the enzyme <b>lactase</b>. Bacteria ferment lactose to lactic acid, which sours milk.",
