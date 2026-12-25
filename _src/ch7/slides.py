@@ -57,7 +57,7 @@ def build():
         "Lab Practical 3 (Enzyme) puts 7.7 into practice."],
          "notes": "Lesson plan: Part I week 11, Part II week 12."})
     add({"t": "hook", "title": "Think first",
-         "q": "Insulin injections, a hair perm, a fried egg, the fingerprint powder used by police, and a statin tablet. Where is the chemistry of this chapter in each one?",
+         "q": "Insulin injections, a hair perm, a fried egg, fingerprints on paper, and a statin tablet. Where is the chemistry of this chapter in each one?",
          "a": "<b>Insulin</b> is a protein of 51 amino acids. A <b>perm</b> breaks and re-forms disulfide bridges in hair keratin. <b>Frying</b> denatures egg-white protein. <b>Ninhydrin</b> turns amino acids in fingerprints purple. A <b>statin</b> inhibits an enzyme. All of it rests on amino acids joined by amide (peptide) bonds.",
          "notes": "Pairs discuss for one minute."})
 
@@ -97,7 +97,7 @@ def build():
          "head": ["Name", "Codes", "Side chain (R)", "Note"],
          "rows": [["glycine", "Gly, G", "–H", "simplest; not chiral"], ["alanine", "Ala, A", "–CH<sub>3</sub>", ""],
                   ["valine", "Val, V", "–CH(CH<sub>3</sub>)<sub>2</sub>", "essential"], ["leucine", "Leu, L", "–CH<sub>2</sub>CH(CH<sub>3</sub>)<sub>2</sub>", "essential"],
-                  ["isoleucine", "Ile, I", "–CH(CH<sub>3</sub>)CH<sub>2</sub>CH<sub>3</sub>", "essential"], ["phenylalanine", "Phe, F", "–CH<sub>2</sub>C<sub>6</sub>H<sub>5</sub>", "essential; avoid in PKU"],
+                  ["isoleucine", "Ile, I", "–CH(CH<sub>3</sub>)CH<sub>2</sub>CH<sub>3</sub>", "essential"], ["phenylalanine", "Phe, F", "–CH<sub>2</sub>C<sub>6</sub>H<sub>5</sub>", "essential; limit in PKU"],
                   ["tryptophan", "Trp, W", "–CH<sub>2</sub>–indole ring", "essential"], ["methionine", "Met, M", "–CH<sub>2</sub>CH<sub>2</sub>SCH<sub>3</sub>", "essential"],
                   ["proline", "Pro, P", "ring joined back to the N", "a secondary amine"]],
          "widths": [2.2, 1.4, 3.8, 2.6],
@@ -111,7 +111,7 @@ def build():
                   ["", "asparagine (Asn, N); glutamine (Gln, Q)", "–CH<sub>2</sub>CONH<sub>2</sub>; –CH<sub>2</sub>CH<sub>2</sub>CONH<sub>2</sub> (amides)"],
                   ["<b>acidic</b> (– at pH 7)", "aspartic acid (Asp, D); glutamic acid (Glu, E)", "–CH<sub>2</sub>COOH; –CH<sub>2</sub>CH<sub>2</sub>COOH"],
                   ["<b>basic</b> (+ at pH 7)", "lysine (Lys, K)", "–(CH<sub>2</sub>)<sub>4</sub>NH<sub>2</sub>"],
-                  ["", "arginine (Arg, R); histidine (His, H)", "guanidino group; imidazole ring"]],
+                  ["", "arginine (Arg, R); histidine (His, H; only about 10% + at pH 7)", "guanidino group; imidazole ring"]],
          "widths": [2.4, 4.0, 4.0],
          "caption": "Three-letter codes are mostly the first three letters; one-letter codes are mostly the first letter (F = Phe, W = Trp, R = Arg). Source: FGOB Table 18.3.1.",
          "notes": "FGOB 18.3."})
@@ -157,7 +157,7 @@ def build():
          "notes": "FGOB 18.4."})
     add({"t": "table", "sec": 3, "lo": LO2, "title": "The isoelectric point (pI)",
          "head": ["Amino acid", "Side chain", "pI"],
-         "rows": [["alanine, valine", "nonpolar", "6.0"], ["serine", "polar, uncharged", "5.7"], ["threonine", "polar, uncharged", "6.5"],
+         "rows": [["alanine, valine", "nonpolar", "6.0"], ["serine", "polar, uncharged", "5.7"], ["threonine", "polar, uncharged", "5.6"],
                   ["aspartic acid", "acidic", "3.0"], ["glutamic acid", "acidic", "3.2"],
                   ["histidine", "basic", "7.6"], ["lysine", "basic", "9.8"], ["arginine", "basic", "10.8"]],
          "widths": [3.0, 3.0, 1.6],
@@ -235,7 +235,7 @@ def build():
              "A right-handed coil, <b>3.6</b> residues per turn",
              "Each C=O hydrogen bonds to the N–H four residues along, <b>within the same chain</b>",
              "Side chains point outwards",
-             "α-Keratin in hair and wool is all α-helix"]},
+             "α-Keratin in hair and wool is mostly α-helix"]},
              {"h": "β-Pleated sheet", "tone": "heat", "items": [
                  "Extended chains lying <b>side by side</b>, parallel or antiparallel",
                  "Hydrogen bonds <b>between</b> neighbouring chains",
@@ -285,9 +285,9 @@ def build():
          "caption": "<b>Denaturation</b> changes the secondary, tertiary and quaternary structure; the <b>primary</b> structure (peptide bonds) is not broken. A fried egg white turns opaque as albumin denatures. Some gently unfolded proteins can refold (renature). Source: FGOB 18.10.",
          "notes": "FGOB 18.10 table (acid/base row added)."})
     add({"t": "bullets", "sec": 6, "lo": LO4, "title": "Denaturation in the pharmacy",
-         "items": ["<b>Disinfection</b>: 70% alcohol swabs and hand rubs denature microbial proteins; <b>autoclaves</b> (121 °C steam) and boiling sterilise equipment (FGOB 19.5).",
+         "items": ["<b>Disinfection</b>: 70% alcohol swabs and hand rubs denature microbial proteins; <b>autoclaves</b> (121 °C steam) sterilise equipment; boiling only disinfects, as some spores survive (FGOB 19.5).",
                    "<b>Silver</b> compounds (silver sulfadiazine cream for burns) kill bacteria by binding their proteins.",
-                   "<b>Storing protein medicines</b>: insulin, vaccines and antibodies are kept at 2–8 °C (the cold chain), must not be frozen, and should not be shaken hard; heat or freezing can denature them and they stop working.",
+                   "<b>Storing protein medicines</b>: insulin, antibodies and many vaccines are kept at 2–8 °C (the cold chain) and must not be frozen or shaken hard (a few vaccines are stored frozen: check the label); heat or freezing can denature them and they stop working.",
                    "Hair perms: thiols break the disulfides in keratin, the hair is reshaped, then an oxidant re-forms new disulfides (Chapter 3)."],
          "notes": "Original pharmacy links."})
     add({"t": "check", "sec": 6, "lo": LO4, "title": "Quick check",
@@ -313,18 +313,18 @@ def build():
          "rows": [["1 <b>oxidoreductases</b>", "oxidation–reduction", "alcohol dehydrogenase (Chapter 3)"],
                   ["2 <b>transferases</b>", "move a group (amino, phosphate) to another molecule", "transaminases; kinases"],
                   ["3 <b>hydrolases</b>", "break bonds with water", "lipases, proteases, amylases, nucleases"],
-                  ["4 <b>lyases</b>", "add or remove groups without water (e.g. –CO<sub>2</sub>)", "decarboxylases; fumarase"],
+                  ["4 <b>lyases</b>", "add or remove groups without hydrolysis (e.g. –CO<sub>2</sub>)", "decarboxylases; fumarase"],
                   ["5 <b>isomerases</b>", "convert a compound to its isomer", "triose phosphate isomerase"],
                   ["6 <b>ligases</b>", "join two molecules, using ATP", "pyruvate carboxylase"]],
          "widths": [2.8, 4.2, 3.4],
-         "caption": "Most enzyme names end in <b>-ase</b> and say what they act on and what they do: alcohol de-hydrogen-ase removes H from alcohols. Older names (pepsin, papain from papaya) do not. Each enzyme has an EC number: alcohol dehydrogenase is EC 1.1.1.1. Source: FGOB 19.3.",
+         "caption": "Most enzyme names end in <b>-ase</b> and say what they act on and what they do: alcohol de-hydrogen-ase removes H from alcohols. Older names (pepsin, papain from papaya) do not. Each enzyme has an EC number: alcohol dehydrogenase is EC 1.1.1.1. Class 7, <b>translocases</b>, was added in 2018: they move ions or molecules across membranes. Source: FGOB 19.3.",
          "notes": "FGOB 19.3."})
     add({"t": "table", "sec": 7, "lo": LO5, "title": "Cofactors and vitamins",
          "head": ["Vitamin", "Coenzyme or role", "Deficiency"],
          "rows": [["B<sub>1</sub> thiamine", "thiamine pyrophosphate (decarboxylation)", "beriberi"],
                   ["B<sub>2</sub> riboflavin", "FMN, FAD (redox)", "—"],
                   ["B<sub>3</sub> niacin", "NAD<sup>+</sup>, NADP<sup>+</sup> (redox)", "pellagra"],
-                  ["B<sub>12</sub> cobalamin", "rearrangements", "pernicious anaemia"],
+                  ["B<sub>12</sub> cobalamin", "rearrangements", "anaemia (pernicious anaemia: B<sub>12</sub> is not absorbed)"],
                   ["folic acid", "tetrahydrofolate (one-carbon groups)", "anaemia"],
                   ["C ascorbic acid", "antioxidant; collagen formation", "scurvy"],
                   ["A, D, E, K (fat-soluble)", "vision; Ca<sup>2+</sup> absorption; antioxidant; blood clotting", "night blindness; rickets; —; slow clotting"]],
@@ -352,7 +352,7 @@ def build():
     add({"t": "bullets", "sec": 7, "lo": LO5, "title": "Irreversible inhibition",
          "items": ["An <b>irreversible</b> inhibitor forms a <b>covalent bond</b> with a group in the active site, so the enzyme is permanently inactivated.",
                    "Nerve gases and organophosphate insecticides (such as DIFP) bond to a <b>serine</b> in <b>acetylcholinesterase</b>: nerve signals cannot be switched off (FGOB 19.6).",
-                   "Other poisons: arsenate, iodoacetate (binds a cysteine). Heavy metals such as Hg<sup>2+</sup> bind –SH groups.",
+                   "Other poisons: iodoacetate (binds a cysteine). Heavy metals such as Hg<sup>2+</sup> bind –SH groups.",
                    "<b>Aspirin</b> is an irreversible inhibitor too: it transfers its acetyl group to a serine in COX. Platelets cannot make new COX, so one low dose protects against clots for days."],
          "notes": "FGOB 19.6 table; aspirin mechanism original."})
     add({"t": "table", "sec": 7, "lo": LO5, "title": "Drugs that are enzyme inhibitors",
@@ -362,7 +362,7 @@ def build():
                   ["penicillins", "bacterial transpeptidase (irreversible)", "bacterial infections"],
                   ["allopurinol", "xanthine oxidase", "gout (less uric acid)"],
                   ["methotrexate", "dihydrofolate reductase (competitive)", "cancer, rheumatoid arthritis"],
-                  ["neostigmine", "acetylcholinesterase (reversible)", "myasthenia gravis"],
+                  ["neostigmine", "acetylcholinesterase", "myasthenia gravis"],
                   ["fomepizole", "alcohol dehydrogenase (competitive)", "methanol poisoning (Chapter 3)"]],
          "widths": [3.0, 4.0, 3.2],
          "caption": "Drug designers copy the shape of the natural substrate, then change it so the enzyme cannot turn it into product, just as malonate mimics succinate. FGOB 19.6 notes that many drugs work this way, including HIV medicines.",
@@ -396,7 +396,7 @@ def build():
         ["Structure", "1° sequence; 2° α-helix, β-sheet (H-bonds); 3° ionic, H-bond, S–S, hydrophobic; 4° subunits"],
         ["Hydrolysis", "breaks peptide bonds → amino acids (strong acid, or proteases)"],
         ["Denaturation", "heat, alcohol, pH, heavy metals unfold the protein; primary structure kept"],
-        ["Enzymes", "-ase; six classes; cofactors and vitamins; active site; lock and key vs induced fit"],
+        ["Enzymes", "-ase; six main classes; cofactors and vitamins; active site; lock and key vs induced fit"],
         ["Activity and inhibition", "[S] saturates; optimum T and pH; competitive, noncompetitive, irreversible; feedback; many drugs"]],
          "notes": "One line per idea."})
     add({"t": "close", "title": "Before the next chapter",

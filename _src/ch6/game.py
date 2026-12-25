@@ -34,10 +34,10 @@ def fat_bench():
             {'t': 'glycerol + sodium stearate', 's': 'saponification: soap', 'z': 0},
             {'t': 'tristearin (a solid fat)', 's': 'hydrogenation', 'z': 1},
             {'t': 'smelly aldehydes and acids', 's': 'oxidative rancidity', 'z': 2},
-            {'t': 'glycerol + stearic acid', 's': 'enzyme hydrolysis', 'z': 3},
+            {'t': 'stearic acid + a monoglyceride', 's': 'enzyme hydrolysis', 'z': 3},
             {'t': 'cholesterol', 's': 'a steroid', 'z': -1},
             {'t': 'phosphatidylcholine', 's': 'a phospholipid', 'z': -1}],
-        'why': 'NaOH splits the three ester bonds: glycerol and sodium stearate (soap) (A). H<sub>2</sub>/Ni adds to the C=C of oleic chains, giving tristearin (B). Oxygen attacks the C=C of unsaturated chains, breaking them into smelly aldehydes and acids (C). Lipase with water gives glycerol and the free fatty acid (D).'}
+        'why': 'NaOH splits the three ester bonds: glycerol and sodium stearate (soap) (A). H<sub>2</sub>/Ni adds to the C=C of oleic chains, giving tristearin (B). Oxygen attacks the C=C of unsaturated chains, breaking them into smelly aldehydes and acids (C). Lipase with water splits the two outer esters, giving mainly free stearic acid and a monoglyceride (D).'}
 
 
 def bank():

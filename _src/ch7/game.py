@@ -63,7 +63,7 @@ def bank():
     q('CH7-LO4', 'Chemistry tutor', 'Haemoglobin', 'Haemoglobin has quaternary structure because it has:', ['four polypeptide chains', 'one long chain', 'only α-helix', 'no disulfides'], 'Two α, two β.')
     q('CH7-LO4', 'Chemistry tutor', 'Denaturation', 'Denaturation does NOT break:', ['peptide bonds', 'hydrogen bonds', 'ionic bonds', 'hydrophobic interactions'], 'Primary structure survives.')
     q('CH7-LO4', 'Infection control nurse', 'Alcohol', '70% alcohol hand rub kills microbes by:', ['denaturing their proteins', 'hydrolysing their fats', 'oxidising sugar', 'freezing them'], 'FGOB 18.10.', rx=True)
-    q('CH7-LO4', 'Cold-chain pharmacist', 'Vaccines', 'Vaccines and insulin are kept at 2–8 °C to prevent:', ['denaturation of proteins', 'saponification', 'esterification', 'crystallisation of sugar'], 'Do not freeze.', rx=True)
+    q('CH7-LO4', 'Cold-chain pharmacist', 'Vaccines', 'Insulin and many vaccines are kept at 2–8 °C to prevent:', ['denaturation of proteins', 'saponification', 'esterification', 'crystallisation of sugar'], 'Do not freeze.', rx=True)
     q('CH7-LO5', 'Chemistry tutor', 'Catalyst', 'Enzymes speed up reactions by:', ['lowering the activation energy', 'raising the temperature', 'changing the equilibrium', 'being used up'], 'They are catalysts.')
     q('CH7-LO5', 'Chemistry tutor', 'Models', 'In the induced-fit model, the active site:', ['changes shape when the substrate binds', 'is rigid', 'is outside the enzyme', 'is made of sugar'], 'Hexokinase and glucose.')
     q('CH7-LO5', 'Chemistry tutor', 'pH', 'Pepsin works best at about pH:', ['2', '7', '10', '13'], 'In the stomach.')
