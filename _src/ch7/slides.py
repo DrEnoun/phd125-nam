@@ -166,7 +166,7 @@ def build():
     add({"t": "bullets", "sec": 3, "lo": LO2, "title": "Using charge: electrophoresis and ninhydrin",
          "items": ["<b>Electrophoresis</b>: in an electric field at a chosen pH, positive species move to the negative electrode and negative ones to the positive electrode; at its pI a molecule does not move. This separates amino acids and proteins (blood serum protein tests).",
                    "A protein is <b>least soluble at its pI</b>, because molecules with no net charge do not repel each other. This is used to purify and precipitate proteins.",
-                   "<b>Ninhydrin</b> reacts with the amino group of α-amino acids to give a <b>purple</b> colour: used to detect amino acids on TLC plates (Chapter 8) and fingerprints on paper (FGOB 18.4)."],
+                   "<b>Ninhydrin</b> reacts with the amino group of α-amino acids to give a <b>purple</b> colour (proline, a secondary amine, gives <b>yellow</b>): used to detect amino acids on TLC plates (Chapter 8) and fingerprints on paper (FGOB 18.4)."],
          "notes": "Ninhydrin: FGOB 18.4. Electrophoresis and solubility at pI original."})
     add({"t": "tryit", "sec": 3, "lo": LO2, "title": "Try it · Charge at different pH",
          "q": "Give the main form and overall charge of (a) alanine at pH 1 (b) alanine at pH 6 (c) alanine at pH 12 (d) lysine (pI 9.8) at pH 7",
