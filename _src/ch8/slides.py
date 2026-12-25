@@ -115,7 +115,7 @@ def build():
          "items": ["<b>Retention time, t<sub>r</sub></b>: time from injection to the top of a peak. Under fixed conditions it helps <b>identify</b> a compound.",
                    "<b>Void time, t<sub>m</sub></b>: time for an unretained substance to pass through. <b>Peak area</b> is proportional to the <b>amount</b>, so it is used to measure."],
          "notes": "Harvey 12.2."})
-    add({"t": "bullets", "sec": 2, "lo": LO1, "title": "Three numbers that describe a separation",
+    add({"t": "bullets", "sec": 2, "lo": LO1, "title": "Four numbers that describe a separation",
          "items": ["<b>Retention factor</b>: k = (t<sub>r</sub> − t<sub>m</sub>) ÷ t<sub>m</sub>. A larger k means the solute is held more strongly.",
                    "<b>Selectivity factor</b>: α = k<sub>B</sub> ÷ k<sub>A</sub> (B elutes later). α = 1 means the two peaks come out together.",
                    "<b>Resolution</b>: R = 2(t<sub>r,B</sub> − t<sub>r,A</sub>) ÷ (w<sub>A</sub> + w<sub>B</sub>). <b>R ≥ 1.5</b> is taken as complete (baseline) separation.",
@@ -219,7 +219,7 @@ def build():
              "Some compounds fluoresce under <b>365 nm</b> UV.",
              "<b>Iodine vapour</b>: many organic compounds give brown spots that fade."]},
              {"h": "Spray reagents", "tone": "heat", "items": [
-                 "<b>Ninhydrin</b>: purple spots with amino acids (Chapter 7).",
+                 "<b>Ninhydrin</b>: purple spots with most amino acids; proline gives yellow (Chapter 7).",
                  "<b>Dragendorff's reagent</b>: orange spots with alkaloids.",
                  "<b>Iron(III) chloride</b>: coloured spots with phenols (Chapter 3), such as salicylic acid.",
                  "Spraying changes the compounds, so do it last."]}],
@@ -388,7 +388,7 @@ def build():
                   ["electron capture (ECD)", "electronegative atoms capture electrons from a radioactive source", "halogens, nitro groups", "very sensitive; pesticides, halogenated solvents"],
                   ["mass spectrometer (GC–MS)", "ionises and sorts fragments by mass", "everything", "identifies unknowns from a spectral library"]],
          "widths": [2.7, 3.3, 2.4, 3.0],
-         "caption": "GC–MS is the reference method in forensic and doping laboratories. Source: Harvey 12.4.",
+         "caption": "GC–MS is widely used in forensic and doping laboratories. Source: Harvey 12.4.",
          "notes": "Harvey 12.4."})
     add({"t": "bullets", "sec": 7, "lo": LO5, "title": "GC in pharmacy and health",
          "items": ["<b>Blood alcohol</b> and drugs in clinical and forensic samples (Harvey: clinical uses of GC).",
@@ -431,7 +431,7 @@ def build():
     add({"t": "two", "sec": 8, "lo": LO5, "title": "Drugs in the body",
          "lead": "Biological samples are messy: clean up first, then separate.",
          "cols": [{"h": "Therapeutic drug monitoring", "tone": "cold", "items": [
-             "Narrow-margin drugs (such as antiepileptics and some antibiotics) are measured in blood by HPLC or LC–MS to adjust the dose.",
+             "Narrow-margin drugs (such as antiepileptics and some antibiotics) can be measured in blood by HPLC or LC–MS to adjust the dose.",
              "Sample clean-up removes proteins: protein precipitation or solid-phase extraction (the fluoxetine case, 8.6)."]},
              {"h": "Toxicology and forensics", "tone": "heat", "items": [
                  "Overdose and poisoning: screen urine or blood by TLC, GC–MS or LC–MS.",
