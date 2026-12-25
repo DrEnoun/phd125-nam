@@ -5,9 +5,19 @@ Original material by Dr. NAM, because FGOB 23.3 (properties of fats and oils), 2
 23.5 (phospholipids and glycolipids) are empty placeholders: physical properties, hydrolysis, saponification and soaps,
 hydrogenation and trans fats, rancidity and antioxidants, iodine value, phospholipids, sphingolipids and glycolipids,
 plus omega notation and the pharmacy links. Membrane and micelle schematics are drawn by _src/lipidfigs.py."""
+import base64
+import re
+
 from figs import mol, row, scheme, stack
 from lipidfigs import amphipathic_parts, soap_micelle, lipid_shapes, membrane, steroid_rings, triglyceride
 from rdkit.Chem import rdDepictor
+
+
+def shown(uri, w, h):
+    """Show an RDKit drawing w by h pixels, so the text below it fits."""
+    svg = base64.b64decode(uri.split(',', 1)[1]).decode()
+    svg = re.sub(r"width='\d+px' height='\d+px' viewBox", f"width='{w}px' height='{h}px' viewBox", svg, count=1)
+    return 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode()).decode()
 
 
 def mol_cg(smi, w, h, **k):
@@ -122,7 +132,7 @@ def build():
     add({"t": "table", "sec": 2, "lo": LO1, "title": "Common fatty acids",
          "head": ["Name", "Shorthand", "Condensed formula", "mp (°C)", "Source"],
          "rows": [["lauric acid", "C12:0", "CH<sub>3</sub>(CH<sub>2</sub>)<sub>10</sub>COOH", "44", "palm kernel oil"],
-                  ["myristic acid", "C14:0", "CH<sub>3</sub>(CH<sub>2</sub>)<sub>12</sub>COOH", "58", "nutmeg oil"],
+                  ["myristic acid", "C14:0", "CH<sub>3</sub>(CH<sub>2</sub>)<sub>12</sub>COOH", "54", "nutmeg oil"],
                   ["palmitic acid", "C16:0", "CH<sub>3</sub>(CH<sub>2</sub>)<sub>14</sub>COOH", "63", "palm oil"],
                   ["stearic acid", "C18:0", "CH<sub>3</sub>(CH<sub>2</sub>)<sub>16</sub>COOH", "70", "cocoa butter"],
                   ["oleic acid", "C18:1", "CH<sub>3</sub>(CH<sub>2</sub>)<sub>7</sub>CH=CH(CH<sub>2</sub>)<sub>7</sub>COOH", "16", "olive oil"],
@@ -148,7 +158,7 @@ def build():
     add({"t": "bullets", "sec": 2, "lo": LO1, "title": "Omega-3 and omega-6; essential fatty acids",
          "items": ["Count from the <b>methyl (CH<sub>3</sub>) end</b>, called omega (ω): the position of the first C=C gives the family.",
                    "<b>ω-3</b>: α-linolenic acid (flaxseed), and EPA and DHA (fish oils). <b>ω-6</b>: linoleic acid and arachidonic acid.",
-                   "<b>Essential fatty acids</b>: linoleic and α-linolenic acids. The body cannot make them, so they must come from food (about 4–6 g a day).",
+                   "<b>Essential fatty acids</b>: linoleic and α-linolenic acids. The body cannot make them, so they must come from food.",
                    "Linoleic acid is the starting point for arachidonic acid, which is turned into <b>prostaglandins</b>."],
          "side": {"h": "Pharmacy shelf", "body": "Fish-oil capsules (EPA + DHA) are among the most sold supplements; prescription omega-3 products lower blood triglycerides."},
          "notes": "Essential fatty acids: FGOB 23.2. Omega notation and supplements original."})
@@ -274,10 +284,10 @@ def build():
     add({"t": "divider", "num": 5, "title": "Hydrolysis of Triacylglycerols", "lo": "CH6-LO3", "src": "original (FGOB 23.4 is empty)",
          "blurb": "Splitting the three ester bonds: how we digest fat, and how soap is made."})
     add({"t": "figure", "pos": "top", "sec": 5, "lo": LO3, "title": "Hydrolysis: digestion of fats",
-         "fig": {"cap": "Triacylglycerol + 3 H<sub>2</sub>O → glycerol + 3 fatty acids (acid or enzyme).",
-                 "data": scheme([('m', 'CCCC(=O)OCC(COC(=O)CCC)OC(=O)CCC', 'tributyrin (a small triglyceride)', 300), ('+',), ('t', '3 H₂O', 70), ('>', 'lipase (or H⁺)', ''), ('m', 'OCC(O)CO', 'glycerol', 130), ('+',), ('t', '3', 26), ('m', 'CCCC(=O)O', 'butyric acid', 130)], h=150)},
+         "fig": {"cap": "Triacylglycerol + 3 H<sub>2</sub>O → glycerol + 3 fatty acids (full hydrolysis, with acid).",
+                 "data": scheme([('m', 'CCCC(=O)OCC(COC(=O)CCC)OC(=O)CCC', 'tributyrin (a small triglyceride)', 300), ('+',), ('t', '3 H₂O', 70), ('>', 'H⁺', ''), ('m', 'OCC(O)CO', 'glycerol', 130), ('+',), ('t', '3', 26), ('m', 'CCCC(=O)O', 'butyric acid', 130)], h=150)},
          "items": ["The reverse of ester formation (Chapter 4): water splits each of the three ester bonds.",
-                   "In the small intestine, <b>pancreatic lipase</b> does this. <b>Bile salts</b> first break fat into tiny droplets (emulsify it) so the enzyme can reach it (6.8).",
+                   "In the small intestine, <b>pancreatic lipase</b> splits the two outer esters, giving mainly 2 fatty acids and a monoglyceride. <b>Bile salts</b> first break fat into tiny droplets (emulsify it) so the enzyme can reach it (6.8).",
                    "<b>Orlistat</b>, an anti-obesity drug, blocks lipase, so about a third of dietary fat is not absorbed."],
          "notes": "Original. Orlistat reduces fat absorption by about 30%."})
     add({"t": "figure", "pos": "top", "sec": 5, "lo": LO3, "title": "Saponification: making soap",
@@ -363,13 +373,13 @@ def build():
                   ["<b>facilitated diffusion</b>", "no", "high → low, through a protein", "glucose (GLUT transporters), ions through channels"],
                   ["<b>active transport</b>", "yes (ATP)", "low → high (against the gradient)", "the Na<sup>+</sup>/K<sup>+</sup> pump; uptake of some drugs"]],
          "widths": [2.4, 1.4, 3.0, 4.0],
-         "caption": "Passive transport needs no energy; active transport uses ATP. Cells spend most of their energy keeping Na<sup>+</sup> and K<sup>+</sup> unequal. Source: FGOB 23.7.",
+         "caption": "Passive transport needs no energy; active transport uses ATP. Cells spend a large part of their energy keeping Na<sup>+</sup> and K<sup>+</sup> unequal. Source: FGOB 23.7.",
          "notes": "FGOB 23.7; GLUT and drug examples original."})
     add({"t": "bullets", "sec": 7, "lo": LO4, "title": "Membranes and drugs",
          "items": ["To be absorbed from the gut, most drugs must <b>dissolve in water</b> and then <b>cross lipid membranes</b>: they need a balance of both.",
                    "<b>Uncharged</b> (unionised) molecules cross the hydrophobic core easily; <b>ions</b> do not. This links to Chapter 4: an amine is absorbed as the free base, not as RNH<sub>3</sub><sup>+</sup>.",
                    "Very fat-soluble drugs (such as the anaesthetic propofol) enter the brain quickly.",
-                   "Some antifungals act on membranes: amphotericin B binds ergosterol (the fungal version of cholesterol) and punches holes in fungal membranes."],
+                   "Some antifungals act on membranes: amphotericin B binds ergosterol (the fungal version of cholesterol) and damages the fungal membrane."],
          "notes": "Original pharmacy links."})
     add({"t": "check", "sec": 7, "lo": LO4, "title": "Quick check",
          "q": "Which crosses a cell membrane by simple diffusion most easily?",
@@ -388,14 +398,14 @@ def build():
          "items": ["All steroids share <b>four fused rings</b> (A, B, C, D).",
                    "Small changes to the groups on the rings give very different biological effects.",
                    "Steroids are lipids (insoluble in water) but are <b>nonsaponifiable</b>: no ester bonds for NaOH to split.",
-                   "Found in plants, animals and fungi, but not in bacteria."],
+                   "Found in plants, animals and fungi, but very rare in bacteria."],
          "notes": "FGOB 23.6."})
     add({"t": "figure", "pos": "top", "sec": 8, "lo": LO5, "title": "Cholesterol",
          "fig": {"cap": "Cholesterol: the steroid nucleus with an –OH on ring A, a C=C in ring B and a hydrocarbon tail.",
-                 "data": mol(CHOLESTEROL, 600, 260)},
-         "items": ["The most abundant steroid in the body (about 240 g). Not found in plants. About half is in <b>cell membranes</b>.",
-                   "The starting material for <b>bile acids</b>, <b>steroid hormones</b> and <b>vitamin D</b>.",
-                   "The liver makes about 1 g a day; we also eat it in animal foods. Cholesterol can precipitate in the gallbladder as <b>gallstones</b> (Greek <i>chole</i>, bile + <i>stereos</i>, solid)."],
+                 "data": shown(mol(CHOLESTEROL, 600, 260), 438, 190)},
+         "items": ["The most abundant steroid in the body (about 35 g). Plants have very little. Most of it is in <b>cell membranes</b>.",
+                   "The starting material for <b>bile acids</b> and <b>steroid hormones</b>. Its relative 7-dehydrocholesterol gives <b>vitamin D</b>.",
+                   "The body makes about 1 g a day, partly in the liver; we also eat it in animal foods. Cholesterol can precipitate in the gallbladder as <b>gallstones</b> (Greek <i>chole</i>, bile + <i>stereos</i>, solid)."],
          "notes": "FGOB 23.6."})
     add({"t": "two", "sec": 8, "lo": LO5, "title": "Cholesterol, lipoproteins and heart disease",
          "lead": "Cholesterol is insoluble in blood, so it travels inside protein–lipid particles called <b>lipoproteins</b>.",
@@ -427,7 +437,7 @@ def build():
                   ["<b>estrogens and progestins</b>", "ethinylestradiol + levonorgestrel", "oral contraceptives (prevent ovulation); hormone replacement"],
                   ["<b>androgens</b>", "testosterone", "hormone replacement (misused as anabolic steroids in sport)"],
                   ["<b>cardiac glycosides</b>", "digoxin", "heart failure, atrial fibrillation (a steroid joined to sugars: Chapter 5)"],
-                  ["<b>vitamin D</b>", "cholecalciferol, calcitriol", "made from cholesterol in skin with UV light; bone health"]],
+                  ["<b>vitamin D</b>", "cholecalciferol, calcitriol", "made from 7-dehydrocholesterol in skin with UV light; bone health"]],
          "widths": [2.8, 4.0, 3.6],
          "caption": "Long-term oral corticosteroids have serious side effects (raised blood glucose, weak bones, infections), which follow from cortisol's normal actions. Source: FGOB 23.6 (uses of cortisol analogues and oral contraceptives); other rows original.",
          "notes": "FGOB 23.6 plus original pharmacy table."})
@@ -453,9 +463,9 @@ def build():
         ["Waxes", "long-chain acid + long-chain alcohol ester; carnauba, beeswax, lanolin"],
         ["Triacylglycerols", "glycerol + 3 fatty acids; fats (saturated, solid) vs oils (unsaturated, liquid)"],
         ["Reactions", "hydrogenation (margarine, trans fats); rancidity (oxidation, hydrolysis); iodine value"],
-        ["Hydrolysis", "lipase → glycerol + fatty acids; NaOH → glycerol + soap; micelles clean grease"],
+        ["Hydrolysis", "lipase → mainly 2 fatty acids + monoglyceride; NaOH → glycerol + soap; micelles clean grease"],
         ["Membranes", "phospholipid bilayer + cholesterol + proteins; diffusion, facilitated, active transport"],
-        ["Steroids", "4 fused rings; cholesterol → hormones, bile salts, vitamin D; corticosteroid drugs, statins"]],
+        ["Steroids", "4 fused rings; cholesterol → hormones, bile salts; corticosteroid drugs, statins"]],
          "notes": "One line per idea."})
     add({"t": "close", "title": "Before the next chapter",
          "items": ["Complete the after-class activity (about 30 min)", "Attempt the Chapter 6 tutorial",
