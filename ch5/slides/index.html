@@ -363,6 +363,7 @@ function fitTitle(s){fitDiv(s);const h=s.querySelector('.panel h2');if(!h||h.dat
 function paint(){
  slides.forEach((s,i)=>s.classList.toggle('on',i===cur)); fitTitle(slides[cur]); autofit(slides[cur]);
  slides[cur].querySelectorAll('iframe[data-src]').forEach(f=>{f.src=f.dataset.src;f.removeAttribute('data-src')});
+ const af=document.activeElement;if(af&&af.tagName==='IFRAME'&&!slides[cur].contains(af)){af.blur();focus()}
  slides[cur].querySelectorAll('.frag').forEach(f=>f.classList.toggle('show',+f.dataset.f<=frag));
  slides[cur].querySelectorAll('.ans.frag').forEach(f=>f.style.visibility=+f.dataset.f<=frag?'visible':'hidden');
  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
