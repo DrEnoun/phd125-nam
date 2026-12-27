@@ -93,6 +93,9 @@ def build():
                    "Enantiomers are <b>stereoisomers</b>: same atoms, same bonds, different 3D arrangement (cis-trans isomers are another kind).",
                    "Wedge = towards you; dashes = away from you."],
          "notes": "Ball 16.2. Builds on Ch2 slide 36."})
+    add({"t": "model", "sec": 1, "lo": LO1, "title": "Turn the mirror images yourself",
+         "src": "../../models/mirror-image-molecules/index.html#slide", "label": "Turn the mirror-image molecules",
+         "notes": "3D model: 2-butanol and 2-propanol. Side by side, On top, or Steps for one step at a time."})
     add({"t": "table", "sec": 1, "lo": LO1, "title": "Spotting chiral carbons",
          "head": ["Compound", "Carbon checked", "Its four groups", "Chiral?"],
          "rows": [["glyceraldehyde, HOCH<sub>2</sub>CH(OH)CHO", "C2", "H, OH, CHO, CH<sub>2</sub>OH", "<b>yes</b>"],
