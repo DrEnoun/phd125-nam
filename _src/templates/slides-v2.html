@@ -211,6 +211,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--spark-400);outline-
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{body{overflow:visible}}
 @media (max-width:600px){#ctl{left:8px;flex-wrap:wrap;justify-content:flex-end;gap:6px}#ctl>*{white-space:nowrap}#ctl button,#ctl a{padding:7px 11px}}
+.m3d{display:block;width:100%;height:430px;border:0;border-radius:16px}
 </style></head><body>
 <div id="bar"></div>
 <div id="wrap"><div id="box"><div id="stage"></div></div></div>
@@ -286,7 +287,7 @@ const plain=h=>(h||'').replace(/<[^>]+>/g,'');
 const logos=`<div class="logos"><span class="plate"><img src="${LOGO.bertam}" alt="UiTM Cawangan Pulau Pinang, Kampus Bertam"></span><span class="rgt"><span class="plate"><img src="${LOGO.motto}" alt="UiTM di hatiku"></span><span class="disc"><img src="${IMG}drnam.jpg" alt="Chemistry with Dr. NAM"></span></span></div>`;
 const foot=`<div class="foot">PHD115 · ${META.short.replace(/&/g,'&amp;')} · <span>Dr. NAM</span> · Faculty of Pharmacy, UiTM Bertam, Penang</div>`;
 const rail=sec=>`<nav class="rail" aria-label="Lecture parts">${Object.keys(PARTS).map((n,k)=>`${k?'<i></i>':''}<button data-go="${DIVIDX[n]}" title="Part ${n}: ${plain(PARTS[n].title)}" class="${+n===sec?'on':(sec&&+n<sec?'done':'')}">${n}</button>`).join('')}</nav>`;
-const KIND={example:['lime','WORKED EXAMPLE'],tryit:['lime','TRY IT'],check:['lime','QUICK CHECK']};
+const KIND={example:['lime','WORKED EXAMPLE'],tryit:['lime','TRY IT'],check:['lime','QUICK CHECK'],model:['lime','TRY IT']};
 const head=d=>{const p=PARTS[d.sec];const k=KIND[d.t]&&[KIND[d.t][0],KIND[d.t][1]+((d.title.match(/^Example ([\d.]+)/)||[])[1]?' '+d.title.match(/^Example ([\d.]+)/)[1]:'')];
  return `<div class="eyb">${p?`<span class="eyebrow">Part ${d.sec} · ${plain(p.title)}</span>`:`<span class="eyebrow">${plain(META.title)}</span>`}${d.lo?`<span class="chip pale">${d.lo}</span>`:''}${k?`<span class="chip ${k[0]}">${k[1]}</span>`:''}</div><div class="rule"></div><h2>${d.title.replace(/^(Example [\d.]+|Try it) · /,'')}</h2>`};
 const shell=(d,inner,extra='')=>`<div class="slide" ${extra}>${logos}${rail(d.sec||0)}<div class="panel">${head(d)}${inner}</div>${foot}</div>`;
@@ -312,6 +313,7 @@ const R={
  example:d=>{const st=`<div class="steps">${d.steps.map((s,k)=>`<div class="step frag${k==d.steps.length-1?' last':''}" data-f="${k+1}"><i>${k+1}</i><div>${s}</div></div>`).join('')}</div>`;
   return shell(d,`<div class="body"><div class="card qcard">${d.q}</div>${d.fig?`<div class="gv g-fr" style="margin-top:4px">${st}${figH(d.fig)}</div>`:st}<p class="tap">Try it first. Press → to reveal each step.</p></div>`)},
  tryit:d=>shell(d,`<div class="body"><div class="card qcard">${d.q}</div><div class="tryans frag" data-f="1"><span class="chip lime lbl">ANSWER</span><br>${d.a}${d.afig?`<img src="${d.afig.data}" alt="" style="display:block;max-width:100%;max-height:170px;margin-top:10px;background:#fff;border-radius:12px;padding:6px">`:''}</div><p class="tap">Work it out, then press → to check.</p></div>`),
+ model:d=>shell(d,`<div class="body"><iframe class="m3d" data-src="${d.src}" title="${d.label}"></iframe></div>`),
  check:d=>shell(d,`<p class="qtext">${d.q}</p><div class="opts">${d.opts.map((o,j)=>`<button class="opt" data-j="${j}" data-a="${d.ans}"><span class="k">${String.fromCharCode(65+j)}</span><span>${o}</span><span class="tag"></span></button>`).join('')}</div><div class="why" hidden>${d.why}</div><button class="btn ghost retry" hidden>↺ Try again</button>`,'data-check'),
  summary:d=>shell(d,`<div class="body"><div class="sum">${d.rows.map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div></div>`),
  close:d=>`<div class="slide">${logos}${deco([['orb',1010,420,120],['capsl',880,560,140,52,-24,'d2'],['orb',1190,330,48,0,0,'d3']])}<div class="hero" style="top:96px;width:860px"><span class="eyebrow">${META.code} · Wrap-up</span><div class="rule"></div><h1 class="disp" style="font-size:64px">${titleHL(d.title)}</h1><ul class="close">${d.items.map((t,i)=>`<li><i>${i+1}</i>${t}</li>`).join('')}</ul></div><div class="attrib">${d.attrib}</div>${foot}</div>`,
@@ -326,6 +328,7 @@ function nFrags(i){return slides[i].querySelectorAll('.frag').length}
 function fitTitle(s){const h=s.querySelector('.panel h2');if(!h||h.dataset.fit)return;let f=42;while(h.scrollWidth>h.clientWidth+1&&f>28){f-=2;h.style.fontSize=f+'px'}h.dataset.fit=1}
 function paint(){
  slides.forEach((s,i)=>s.classList.toggle('on',i===cur)); fitTitle(slides[cur]); autofit(slides[cur]);
+ slides[cur].querySelectorAll('iframe[data-src]').forEach(f=>{f.src=f.dataset.src;f.removeAttribute('data-src')});
  slides[cur].querySelectorAll('.frag').forEach(f=>f.classList.toggle('show',+f.dataset.f<=frag));
  slides[cur].querySelectorAll('.ans.frag').forEach(f=>f.style.visibility=+f.dataset.f<=frag?'visible':'hidden');
  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
